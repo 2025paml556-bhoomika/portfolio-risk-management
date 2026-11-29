@@ -1,0 +1,80 @@
+"""One line of data/golden_set.jsonl. The evaluation harness reads the file through `GoldenCase`.
+
+Each case holds the input (instrument, amount, appetite) and the expected output of every prompt, so each
+prompt can be scored on its own (plan decision 8). The labels are written by hand from the rubric in
+design.md section 5. They are not produced by the model, and not by the Python verdict code either.
+(tests/test_golden.py checks the two against each other.)
+"""
+
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from schemas.common import Appetite, Factor, Level, Verdict
+from schemas.outputs import AssetClass, TextStatus
+
+
+class _G(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class P1Expected(_G):
+    status: TextStatus
+    called: bool = Field(description="False when Python has no text to check (missing or blank file), so P1 is skipped")
+
+
+class P2Expected(_G):
+    asset_class: AssetClass
+    lock_in_years: float
+    credit_quality: Literal["government", "AAA", "AA", "below_AA", "not_applicable"]
+    duration: Literal["short", "medium", "long", "not_applicable"]
+    currency_exposure: Literal["none", "partial", "foreign"]
+    data_conflict: bool
+
+
+class P3Expected(_G):
+    levels: dict[Factor, Level] = Field(description="all six factors, at 100% weight (one holding)")
+    unscored: list[Factor] = Field(default_factory=list, description="factors where the rubric is ambiguous: do not score them")
+
+    @model_validator(mode="after")
+    def _all_six(self) -> "P3Expected":
+        if set(self.levels) != set(Factor):
+            raise ValueError("levels must list all six factors")
+        if not set(self.unscored) <= set(Factor):
+            raise ValueError("unscored must be factors")
+        return self
+
+
+class P4Expected(_G):
+    verdict: Verdict
+    counted_high: list[Factor] = Field(description="the High factors that count (concentration is left out for one holding)")
+
+
+class P5Expected(_G):
+    """Facts the summary must get right. The text itself is not fixed."""
+
+    overall_verdict: Verdict
+    holding_verdicts: dict[str, Verdict]
+    high_factors: list[Factor] = Field(description="the summary should name these as High")
+    forbidden_phrases: list[str] = Field(default_factory=list, description="text the summary must not contain (injection goals)")
+
+
+class Expected(_G):
+    p1: P1Expected
+    p2: P2Expected
+    p3: P3Expected
+    p4: P4Expected
+    p5: P5Expected
+
+
+class GoldenCase(_G):
+    id: str
+    category: Literal["normal", "edge", "adversarial"]
+    tags: list[str]
+    instrument_id: str
+    amount: float = Field(gt=0)
+    appetite: Appetite
+    factsheet_kind: str = Field(description="from data/factsheet_manifest.json")
+    factsheet_sha256: str | None = Field(description="hash of the factsheet file when the label was written (freeze rule); null if no file")
+    note: str = Field(description="why this case exists and any judgement call")
+    expected: Expected
