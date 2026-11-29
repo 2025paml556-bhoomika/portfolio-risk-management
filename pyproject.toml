@@ -28,6 +28,7 @@ package = false  # scripts/application layout, not an installable package
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 
 [tool.ruff]
 line-length = 100

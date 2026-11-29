@@ -54,13 +54,17 @@ Concentration and liquidity levels come from Python-computed values (weight, `lo
 
 ## 6. Verdict rules
 
-Per holding (prompt 4 output), by appetite and the holding's factor levels. **Draft: confirm before writing the golden set.**
+Per holding (prompt 4 output), by appetite and the holding's factor levels. Confirmed on Day 2.
 
 | Appetite | Match | Caution | Mismatch |
 |---|---|---|---|
 | Conservative | no High factor | (not used) | one or more High |
 | Moderate | no High factor | exactly one High | two or more High |
 | Aggressive | fewer than 3 High | 3 or more High | (not used) |
+
+**Single-holding rule (Phase 1).** One holding is always 100% of the portfolio, so its concentration factor is always High. Counting it would make `Match` impossible for Conservative and Moderate, and the golden set would have no Match class for those appetites. So when the portfolio has one holding, **concentration is reported but not counted** toward the verdict. With two or more holdings it counts. This is `verdict_levels(levels, n_holdings)` in `schemas/rules.py`. The same set of levels is used in three places: the P4 prompt input, the RULE1 check (`RuleContext.factor_levels`) and the golden-set labels. RULE3 is unchanged, so the concentration factor must still be present when the weight is above 25%.
+
+Other design choices: Conservative has no Caution (a single High is a Mismatch), Aggressive has no Mismatch (it tops out at Caution), and the thresholds of 0, 1 and 3 High factors are a simplification chosen to be easy to explain.
 
 Overall portfolio verdict (Python):
 - Phase 1: equals the one holding's verdict.
