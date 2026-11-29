@@ -1,0 +1,33 @@
+[project]
+name = "portfolio-risk-assessment"
+version = "0.1.0"
+description = "Customer Portfolio Risk Assessment: versioned prompt registry, pipeline and evaluation harness (PCAM ZG516 Assignment 2 Part B)."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.6",        # input/output schemas and business-rule validators
+    "jinja2>=3.1",          # prompt template rendering in registry.py
+    "pyyaml>=6.0",          # prompt YAML files and models/config.yaml
+    "openai>=1.40",         # OpenAI-compatible client, pointed at local Ollama
+    "python-dotenv>=1.0",   # Ollama URL from .env
+    "transformers>=4.44",   # Qwen tokenizer for token_count.py
+    "pandas>=2.2",          # results CSVs
+    "scikit-learn>=1.5",    # accuracy / macro-F1
+    "fastapi>=0.110",       # web UI backend (GET /api/holdings, POST /api/assess)
+    "uvicorn>=0.30",        # serves the FastAPI app
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+
+[tool.uv]
+package = false  # scripts/application layout, not an installable package
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100

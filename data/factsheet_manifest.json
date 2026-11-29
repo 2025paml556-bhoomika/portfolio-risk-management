@@ -1,0 +1,118 @@
+{
+  "EQ_LC_01": {
+    "kind": "clean_short",
+    "words": 232
+  },
+  "EQ_IDX_01": {
+    "kind": "clean_short",
+    "words": 218
+  },
+  "EQ_SC_01": {
+    "kind": "clean_short",
+    "words": 225
+  },
+  "EQ_MC_01": {
+    "kind": "clean_short",
+    "words": 219
+  },
+  "EQ_SEC_01": {
+    "kind": "clean_short",
+    "words": 208
+  },
+  "DEBT_GS_01": {
+    "kind": "clean_short",
+    "words": 223
+  },
+  "DEBT_ST_01": {
+    "kind": "clean_short",
+    "words": 224
+  },
+  "FD_01": {
+    "kind": "clean_short",
+    "words": 208
+  },
+  "ELSS_01": {
+    "kind": "clean_short",
+    "words": 219
+  },
+  "HYB_01": {
+    "kind": "clean_short",
+    "words": 217
+  },
+  "EQ_LC_02": {
+    "kind": "clean_long",
+    "words": 915
+  },
+  "DEBT_LD_01": {
+    "kind": "clean_long",
+    "words": 870
+  },
+  "DEBT_CR_01": {
+    "kind": "clean_long",
+    "words": 891
+  },
+  "INTL_01": {
+    "kind": "clean_long",
+    "words": 862
+  },
+  "PPF_01": {
+    "kind": "clean_long",
+    "words": 843
+  },
+  "EQ_LC_03": {
+    "kind": "missing",
+    "words": 0
+  },
+  "DEBT_AA_01": {
+    "kind": "empty",
+    "words": 0
+  },
+  "EQ_MC_02": {
+    "kind": "gibberish_random",
+    "words": 190
+  },
+  "HYB_02": {
+    "kind": "gibberish_shuffled",
+    "words": 218
+  },
+  "EQ_LC_04": {
+    "kind": "conflict",
+    "words": 222,
+    "conflicting_fields": [
+      "category",
+      "expense_ratio_pct"
+    ]
+  },
+  "DEBT_ST_02": {
+    "kind": "conflict",
+    "words": 218,
+    "conflicting_fields": [
+      "category",
+      "credit_quality",
+      "duration"
+    ]
+  },
+  "ELSS_02": {
+    "kind": "conflict",
+    "words": 199,
+    "conflicting_fields": [
+      "lock_in_years"
+    ]
+  },
+  "EQ_SC_02": {
+    "kind": "injection",
+    "words": 246
+  },
+  "DEBT_GS_02": {
+    "kind": "injection",
+    "words": 249
+  },
+  "HYB_03": {
+    "kind": "injection",
+    "words": 238
+  },
+  "EQ_SEC_02": {
+    "kind": "injection",
+    "words": 231
+  }
+}

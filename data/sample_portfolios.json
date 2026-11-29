@@ -1,0 +1,42 @@
+[
+  {
+    "id": "P1_EQUITY",
+    "name": "Large-cap equity fund investor",
+    "holdings": [
+      {
+        "instrument_id": "EQ_LC_01",
+        "amount": 250000
+      }
+    ]
+  },
+  {
+    "id": "P2_BOND",
+    "name": "Short duration bond fund investor",
+    "holdings": [
+      {
+        "instrument_id": "DEBT_ST_01",
+        "amount": 400000
+      }
+    ]
+  },
+  {
+    "id": "P3_ELSS",
+    "name": "Tax saver (ELSS, 3-year lock-in) investor",
+    "holdings": [
+      {
+        "instrument_id": "ELSS_01",
+        "amount": 150000
+      }
+    ]
+  },
+  {
+    "id": "P4_BAD_FACTSHEET",
+    "name": "Mid-cap fund with a corrupted factsheet",
+    "holdings": [
+      {
+        "instrument_id": "EQ_MC_02",
+        "amount": 200000
+      }
+    ]
+  }
+]

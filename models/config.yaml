@@ -1,0 +1,72 @@
+# Model settings. Serving: local Ollama via its OpenAI-compatible API.
+# The Reference lists Qwen3-14B, DeepSeek-R1-Distill-Qwen-14B and gpt-oss-20b, but those need
+# 9-14 GB each. This machine has 8 GB, so we use smaller models.
+# Say this in the report (model selection and limitations).
+# Items marked VERIFY must be confirmed by models/smoke_test.py.
+#
+# Current scope: ONE model (qwen3:4b). The other two are commented out until decided.
+
+serving:
+  provider: ollama
+  base_url: http://localhost:11434/v1   # overridden by OLLAMA_BASE_URL in .env
+  api_key: ollama                       # placeholder, Ollama ignores it
+
+hardware:
+  machine: MacBook Pro (Mac15,3)
+  chip: Apple M3
+  ram_gb: 8
+  ollama_version: "0.40.19"
+
+defaults:
+  temperature: 0
+  seed: 42
+  max_tokens: 1024
+  timeout_s: 600          # small RAM means slow generation, be generous
+
+models:
+  qwen3-4b:
+    reference_model: Qwen3-14B           # what the Reference asked for
+    ollama_tag: qwen3:4b                 # about 2.5 GB, confirm with `ollama list`
+    quantisation: Q4_K_M                 # from `ollama show qwen3:4b`
+    parameters: 4.0B
+    context_length: 262144               # model maximum. Ollama uses a much smaller default window
+    params: {}
+    # Smoke test results (Day 1), OpenAI-compatible endpoint, thinking left at default:
+    #   run 1: json_schema OK (7.3 s, 44 tokens); prompt-only FAIL (1024 tokens of reasoning text).
+    #   run 2: json_schema FAIL (1024 tokens spent in the separate `reasoning` field, empty content);
+    #          prompt-only FAIL. So json_schema is NOT reliable while thinking is on.
+    #   `reasoning_effort: none` had no effect, so it was removed.
+    # Working theory: thinking must be switched off (native /api/chat `think: false`) and then
+    # json_schema/format can be layered on top. Not yet verified.
+    json_schema_mode: false              # UNVERIFIED, decide after the native think=false test
+    thinking: on_by_default              # VERIFY: native think=false in the smoke test
+    strip_think_tags: true               # safety net
+
+# --- Decide later -------------------------------------------------------------
+# deepseek-r1-distill-qwen-7b:
+#   reference_model: DeepSeek-R1-Distill-Qwen-14B
+#   ollama_tag: deepseek-r1:7b           # about 4.7 GB, may swap on 8 GB
+#   quantisation: ""
+#   params:
+#     max_tokens: 4096                   # larger, because it emits reasoning first
+#   strip_think_tags: true
+#   json_schema_mode: true               # VERIFY, may need prompt-only JSON
+#
+# gemma3-4b:
+#   reference_model: gpt-oss-20b         # substitute: gpt-oss-20b does not fit in 8 GB
+#   ollama_tag: gemma3:4b                # about 3.3 GB
+#   quantisation: ""
+#   params: {}
+#   strip_think_tags: false
+#   json_schema_mode: true               # VERIFY
+#
+# qwen2.5:3b is already on this machine. Fine for quick pipeline tests, not for reported results.
+
+notes: |
+  8 GB is tight. Close other apps and expect slow generation.
+  Rule for the pipeline: not settled. Structured output alone does not stop Qwen3-4B from
+  spending its whole token budget on thinking (see the two smoke-test runs above).
+  The smoke test also tries native /api/chat with `think: false`. If that works reliably, use it
+  for every prompt (JSON and prose), and drop the OpenAI-compatible endpoint for generation.
+  num_ctx cannot be set through the OpenAI endpoint. If the default context is too small or slow,
+  create a Modelfile (PARAMETER num_ctx 4096) and use that tag instead.

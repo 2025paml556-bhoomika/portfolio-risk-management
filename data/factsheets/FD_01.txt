@@ -1,0 +1,23 @@
+Banyan Bank 1-Year Fixed Deposit
+Issued by Banyan Bank Ltd | Launched 2020 | Benchmark: Bank deposit rate
+
+OBJECTIVE
+To give a fixed, known return for one year.
+
+WHAT IT INVESTS IN
+This is a bank fixed deposit. It invests funds as a deposit with the bank at a fixed rate for a fixed term. The customer deposits a lump sum for 12 months. Interest is paid at maturity or at fixed intervals.
+
+LIQUIDITY AND EXIT
+The deposit runs for the fixed term. Early withdrawal is allowed but the bank cuts the interest rate and may charge a penalty.
+
+COSTS
+There is no fee charged on the deposit or account.
+
+KEY RISKS
+The interest rate is fixed for the term, so the deposit does not gain if market rates rise. Deposits are covered by deposit insurance up to the legal limit.
+
+RISK DETAILS
+Credit quality: sovereign. The government stands behind the payments, so credit risk is negligible. Duration: short. Average maturity is one to three years. Currency: all investments are in Indian rupees. There is no currency exposure.
+
+IMPORTANT NOTE
+This factsheet is for information only. It is a synthetic document created for a course project and describes a fictional product. Past performance does not predict future results.
