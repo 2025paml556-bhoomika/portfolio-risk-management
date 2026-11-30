@@ -141,9 +141,9 @@ report.pdf  (8 pages at most)
 
 **Day 4: Pipeline, golden set and UI**
 - [ ] **Phase 1:** `pipeline.py` for a one-holding portfolio: Python enrichment, prompts 1–5, validation, one repair retry. Log first-pass and after-repair validity separately. Strip `<think>` tags. Handle `None` factsheets. Set `MAX_HOLDINGS = 1`.
-- [ ] **Phase 1:** `golden_set.jsonl` with about 18 single-holding cases (normal, edge and adversarial), each with the expected output for each prompt. For prompt 5, store expected facts, not fixed text.
-- [ ] `GROUND_TRUTH.md`, single-holding `sample_portfolios.json`, and the FastAPI page.
-- [ ] API tests with a stubbed LLM: a bad request returns 422 with no LLM call, and a good request returns a result.
+- [x] **Phase 1:** `golden_set.jsonl` with about 18 single-holding cases (normal, edge and adversarial), each with the expected output for each prompt. For prompt 5, store expected facts, not fixed text.
+- [x] `GROUND_TRUTH.md`, single-holding `sample_portfolios.json`, and the FastAPI page.
+- [x] API tests with a stubbed LLM: a bad request returns 422 with no LLM call, and a good request returns a result.
 - [ ] **Phase 2 (once the above works):** raise `MAX_HOLDINGS`, run holdings concurrently with `asyncio`, add the overall verdict rules for many holdings, add the mixed sample portfolios, and add about 6 multi-holding golden cases to reach 24.
 - *Done when:* Phase 1: you can pick an appetite, click Assess and see a result card for one holding. Phase 2: the same works for a multi-holding portfolio.
 

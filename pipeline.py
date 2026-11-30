@@ -14,7 +14,7 @@ Flow:
   ict. The LLM never does.
   5. P5 writes the master summary and one summary per holding.
 
-Every LLM reply is parsed and validated with the schemas and the RuleContext. A reply that fails gets ONE
+Every LLM reply is parsed and validated against its schema (fields, types, enums, lengths only). A reply that fails gets ONE
 repair retry (the error is shown to the model). First-pass validity and after-repair validity are recorded
 separately in `CallRecord`, so the evaluation can report both.
 
@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import sys
 from functools import cache
 from pathlib import Path
@@ -35,19 +36,18 @@ from typing import Literal, Protocol
 
 from pydantic import BaseModel, ValidationError
 
+from logging_setup import setup_logging
 from models.client import ModelError, Reply
 from registry import registry as reg_mod
 from schemas import (
     Appetite,
     EnrichedHolding,
-    Factor,
     InstrumentMaster,
     InstrumentProfile,
     MismatchResult,
     PortfolioRequest,
     PortfolioSummary,
     RiskFactors,
-    RuleContext,
     TextCheck,
     Verdict,
     constants,
@@ -55,18 +55,12 @@ from schemas import (
 )
 from schemas.common import Level
 from schemas.outputs import TextStatus
-from schemas.rules import (
-    concentration_level,
-    expected_verdict,
-    liquidity_level,
-    overall_verdict,
-    rule_violations,
-    verdict_levels,
-)
+from schemas.rules import overall_verdict, verdict_levels
 
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
 DEFAULT_MODEL = "qwen3-4b"
+log = logging.getLogger("pipeline")
 
 
 class UnknownInstrumentError(ValueError):
@@ -95,8 +89,6 @@ class CallRecord(BaseModel):
     valid: bool                        # valid after the repair (same as first_pass_valid if no repair)
     first_problem: str = ""
     problem: str = ""                  # why the last attempt failed. Empty if valid
-    first_rule_violations: list[str] = []   # RULE1..RULE4 / P5 ids seen on the first attempt
-    rule_violations: list[str] = []         # same, for the last attempt
     latency_s: float = 0.0             # summed over attempts
     tokens_in: int | None = None
     tokens_out: int | None = None
@@ -177,18 +169,18 @@ def _plain(obj):
 
 
 # ---- Validation of one reply -----------------------------------------------------------------
-def _validate(schema: type[BaseModel], text: str, rules: RuleContext | None) -> tuple[BaseModel | None, str, list[str]]:
-    """(parsed, problem, rule ids). `problem` is empty when the reply is valid."""
+def _validate(schema: type[BaseModel], text: str) -> tuple[BaseModel | None, str]:
+    """(parsed, problem). `problem` is empty when the reply is valid."""
     try:
         data = json.loads(text)
     except json.JSONDecodeError as exc:
-        return None, f"not valid JSON ({exc.msg} at position {exc.pos})", []
+        return None, f"not valid JSON ({exc.msg} at position {exc.pos})"
     try:
-        return schema.model_validate(data, context={"rules": rules} if rules else None), "", []
+        return schema.model_validate(data), ""
     except ValidationError as exc:
         # loc + msg only. The default string also echoes the input value, which can be long.
         parts = [f"{'.'.join(str(p) for p in e['loc']) or 'reply'}: {e['msg']}" for e in exc.errors()[:5]]
-        return None, "; ".join(parts)[:600], rule_violations(exc)
+        return None, "; ".join(parts)[:600]
 
 
 def _repair_message(problem: str) -> str:
@@ -238,43 +230,62 @@ class Pipeline:
 
     # -- one prompt call with one repair retry --
     def _call(self, calls: list[CallRecord], step: str, instrument_id: str | None, prompt_id: str,
-              variables: dict, rules: RuleContext | None) -> tuple[BaseModel | None, str]:
+              variables: dict) -> tuple[BaseModel | None, str]:
         """Returns (validated output or None, problem). Always appends one CallRecord."""
         prompt = self.registry.get(prompt_id, self.versions.get(prompt_id), self.model_key)
         rendered = prompt.render(variables)
         schema = getattr(outputs, prompt.spec.output_schema)
         messages = list(rendered.messages)
+        who = f"{step} {instrument_id or '-'}"
+        log.info("%s -> model: prompt=%s v%s variables=%s", who, prompt_id, prompt.version,
+                 json.dumps(variables, ensure_ascii=False, default=str)[:1500])
 
-        parsed, problem, hits = None, "", []
-        first_problem, first_hits, first_ok = "", [], False
+        parsed, problem = None, ""
+        first_problem, first_ok = "", False
         latency, tok_in, tok_out, truncated, raw, attempts = 0.0, None, None, False, "", 0
         for attempt in (1, 2):
             attempts = attempt
+            log.debug("%s attempt %d: %d messages sent:\n%s", who, attempt, len(messages),
+                      "\n".join(f"--- {m['role']} ---\n{m['content']}" for m in messages))
             try:
                 reply = self.client.chat(messages, max_tokens=rendered.params.get("max_tokens"),
                                          json_mode=self.json_mode)
             except ModelError as exc:   # the server is down or timed out. A repair would not help
                 problem = f"model error: {exc}"
+                log.error("%s attempt %d: %s", who, attempt, problem)
                 if attempt == 1:
                     first_problem = problem
                 break
             latency += reply.latency_s
             tok_in, tok_out = _add(tok_in, reply.tokens_in), _add(tok_out, reply.tokens_out)
             truncated, raw = reply.truncated, reply.raw
-            parsed, problem, hits = _validate(schema, reply.text, rules)
+            log.info("%s <- model: attempt %d, %ss, tokens in/out=%s/%s%s", who, attempt, reply.latency_s,
+                     reply.tokens_in, reply.tokens_out, ", TRUNCATED" if reply.truncated else "")
+            log.debug("%s attempt %d raw reply:\n%s", who, attempt, reply.raw)
+            if reply.thinking:
+                log.debug("%s attempt %d thinking:\n%s", who, attempt, reply.thinking)
+            parsed, problem = _validate(schema, reply.text)
+            if parsed is not None:
+                log.info("%s attempt %d: valid", who, attempt)
+            else:
+                log.warning("%s attempt %d: INVALID %s", who, attempt, problem)
             if attempt == 1:
-                first_ok, first_problem, first_hits = parsed is not None, problem, hits
+                first_ok, first_problem = parsed is not None, problem
             if parsed is not None:
                 break
             if attempt == 1:   # show the model its own reply and the error
+                log.info("%s: sending one repair request", who)
                 messages = messages + [{"role": "assistant", "content": reply.text},
                                        {"role": "user", "content": _repair_message(problem)}]
+        if parsed is not None:
+            log.info("%s result: %s", who, parsed.model_dump_json())
+        else:
+            log.error("%s FAILED after %d attempt(s): %s", who, attempts, problem)
 
         calls.append(CallRecord(
             step=step, instrument_id=instrument_id, prompt_id=prompt_id, version=prompt.version,
             attempts=attempts, first_pass_valid=first_ok, valid=parsed is not None,
             first_problem=first_problem, problem="" if parsed is not None else problem,
-            first_rule_violations=first_hits, rule_violations=[] if parsed is not None else hits,
             latency_s=round(latency, 1), tokens_in=tok_in, tokens_out=tok_out, truncated=truncated, raw=raw,
         ))
         return parsed, problem
@@ -292,15 +303,18 @@ class Pipeline:
 
         def fail(step: str, problem: str) -> HoldingResult:
             res.error = f"{step}: {problem}"
+            log.error("holding %s could not be assessed: %s", iid, res.error)
             return res
 
+        log.info("holding %s: start (%s, %.2f%%)", iid, inst.name, h.weight_pct)
         # P1. No factsheet means nothing to check, so no call is made.
         if h.factsheet_text is None:
             usable = False
+            log.info("P1 %s skipped: no factsheet", iid)
         else:
             res.factsheet_status = "not_checked"
             p1, problem = self._call(calls, "P1", iid, "holding_text_checker",
-                                     {"instrument_name": inst.name, "factsheet_text": h.factsheet_text}, None)
+                                     {"instrument_name": inst.name, "factsheet_text": h.factsheet_text})
             if p1 is None:
                 return fail("P1", problem)
             res.text_check = p1
@@ -318,29 +332,22 @@ class Pipeline:
             "instrument": _plain({k: v for k, v in inst.model_dump(mode="json").items() if k != "factsheet_file"}),
             "factsheet_text": h.factsheet_text if usable else None,
             "factsheet_note": "checked and usable" if usable else "not available",
-        }, None)
+        })
         if p2 is None:
             return fail("P2", problem)
         res.profile = p2
         if p2.data_conflict:
             res.warnings.append(f"The factsheet disagrees with the official record: {p2.conflict_note}")
 
-        # P3. Lock-in and weight come from Python, not from the model.
+        # P3. Lock-in and weight come from Python as inputs. The model's levels are kept as given.
         p3, problem = self._call(calls, "P3", iid, "risk_factor_classifier", {
             "profile": _plain(p2.model_dump(mode="json")), "weight_pct": _num(h.weight_pct),
-        }, RuleContext(lock_in_years=inst.lock_in_years, weight_pct=h.weight_pct))
+        })
         if p3 is None:
             return fail("P3", problem)
         res.risk_factors = p3
         levels = p3.levels()
-        if Factor.CONCENTRATION in levels and levels[Factor.CONCENTRATION] is not concentration_level(h.weight_pct):
-            res.warnings.append(f"Model rated concentration {levels[Factor.CONCENTRATION].value}, "
-                                f"Python says {concentration_level(h.weight_pct).value}.")
-        if (inst.lock_in_years > 0 and Factor.LIQUIDITY in levels
-                and levels[Factor.LIQUIDITY] is not liquidity_level(inst.lock_in_years)):
-            res.warnings.append(f"Model rated liquidity {levels[Factor.LIQUIDITY].value}, "
-                                f"Python says {liquidity_level(inst.lock_in_years).value}.")
-
+        log.info("P3 %s levels: %s", iid, {f.value: lv.value for f, lv in levels.items()})
         # P4. Only the levels that count toward the verdict are sent as `counted` (design.md section 6).
         counted = verdict_levels(levels, n_holdings)
         reported = {f: lv for f, lv in levels.items() if f not in counted}
@@ -348,37 +355,39 @@ class Pipeline:
             "appetite": appetite.value, "n_holdings": n_holdings,
             "counted_levels": {f.value: lv.value for f, lv in counted.items()},
             "reported_only_levels": {f.value: lv.value for f, lv in reported.items()},
-        }, RuleContext(appetite=appetite, factor_levels=counted))
+        })
         if p4 is None:
+            log.error("holding %s could not be assessed: P4 %s", iid, problem)
             return fail("P4", problem)
         res.mismatch, res.verdict = p4, p4.verdict
-        want = expected_verdict(appetite, levels, n_holdings)
-        if p4.verdict is not want:   # recorded only. The model's verdict is kept, so the evaluation can see it
-            res.warnings.append(f"Model verdict {p4.verdict.value} differs from the rule table ({want.value}).")
+        log.info("P4 %s verdict: %s", iid, p4.verdict.value)
 
         res.status = "assessed"
+        log.info("holding %s: assessed, verdict=%s", iid, res.verdict.value)
         return res
 
     # -- step 5: P5 --
     def _summarise(self, assessed: list[HoldingResult], appetite: Appetite, overall: Verdict,
-                   calls: list[CallRecord]) -> tuple[PortfolioSummary | None, str]:
+                   n_holdings: int, calls: list[CallRecord]) -> tuple[PortfolioSummary | None, str]:
+        """`n_holdings` is the size of the whole portfolio (not just the assessed part), the same number P4 used."""
         holdings = []
         for r in assessed:
-            counted = verdict_levels(r.risk_factors.levels(), len(assessed))
+            counted = verdict_levels(r.risk_factors.levels(), n_holdings)
             holdings.append({
                 "instrument_id": r.instrument_id, "name": r.name, "weight_pct": _num(r.weight_pct),
                 "lock_in_years": r.lock_in_years, "verdict": r.verdict.value,
                 "high_factors": [f.value for f, lv in counted.items() if lv is Level.HIGH],
                 "reasons": r.mismatch.reasons,
             })
-        ctx = RuleContext(holding_verdicts={r.instrument_id: r.verdict for r in assessed}, overall_verdict=overall)
         return self._call(calls, "P5", None, "portfolio_risk_summary", {
             "appetite": appetite.value, "overall_verdict": overall.value,
             "disclaimer": constants.DISCLAIMER, "holdings": holdings,
-        }, ctx)
+        })
 
     def assess(self, request: PortfolioRequest) -> AssessmentResult:
         enriched = self.enrich(request)          # may raise UnknownInstrumentError, before any LLM call
+        log.info("assess: appetite=%s, %d holdings, model=%s, prompt versions override=%s",
+                 request.risk_appetite.value, len(enriched), self.model_key, self.versions or "none")
         calls: list[CallRecord] = []
         holdings = [self._assess_holding(h, request.risk_appetite, len(enriched), calls) for h in enriched]
         assessed = [r for r in holdings if r.status == "assessed"]
@@ -387,15 +396,19 @@ class Pipeline:
         overall, summary = None, None
         if assessed:
             overall = overall_verdict(r.verdict for r in assessed)   # Python decides, not the LLM
+            log.info("overall verdict (Python): %s from %s", overall.value,
+                     {r.instrument_id: r.verdict.value for r in assessed})
             if len(assessed) < len(holdings):
                 warnings.append(f"{len(holdings) - len(assessed)} of {len(holdings)} holdings could not be "
                                 "assessed. The overall verdict covers the rest only.")
-            summary, problem = self._summarise(assessed, request.risk_appetite, overall, calls)
+            summary, problem = self._summarise(assessed, request.risk_appetite, overall, len(holdings), calls)
             if summary is None:
                 warnings.append(f"The written summary could not be produced ({problem}). Verdicts are still shown.")
 
         status = "failed" if not assessed else "ok" if len(assessed) == len(holdings) and summary else "partial"
         used = {c.prompt_id: c.version for c in calls}
+        log.info("assess done: status=%s, %d/%d holdings assessed, %d model calls, %.1fs model time",
+                 status, len(assessed), len(holdings), len(calls), sum(c.latency_s for c in calls))
         return AssessmentResult(
             status=status, risk_appetite=request.risk_appetite, total_amount=sum(h.amount for h in enriched),
             overall_verdict=overall, summary=summary, holdings=holdings, warnings=warnings, calls=calls,
@@ -420,7 +433,7 @@ def main() -> int:
     ap.add_argument("--appetite", choices=[a.value for a in Appetite], required=True)
     ap.add_argument("--classifier-version", help="e.g. 1.0.0 (default: latest)")
     args = ap.parse_args()
-
+    setup_logging()
     if args.portfolio:
         samples = {p["id"]: p for p in json.loads((DATA_DIR / "sample_portfolios.json").read_text())}
         if args.portfolio not in samples:

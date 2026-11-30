@@ -12,6 +12,7 @@ from models.client import ModelError, Reply
 from pipeline import ROOT, Pipeline, UnknownInstrumentError, assess
 from registry import registry as reg_mod
 from schemas import Holding, PortfolioRequest, Verdict, constants
+from schemas.common import Factor, Level
 from schemas.constants import DISCLAIMER
 
 _STEP_BY_SYSTEM = {
@@ -229,15 +230,14 @@ def test_repair_message_shows_the_model_its_reply_and_the_error(registry):
     assert second[-1]["role"] == "user" and "not valid JSON" in second[-1]["content"]
 
 
-def test_a_rule_violation_is_recorded_then_repaired(registry):
-    """Conservative + a High market factor + verdict Match breaks RULE1. The repair returns Mismatch."""
-    script = happy("EQ_LC_01", "Mismatch", P3=[p3(market="High")],
-                   P4=[p4("Match"), p4("Mismatch", "Market risk is High.")])
-    result, _ = run(script, registry, request(appetite="Conservative"))
+def test_a_business_rule_is_not_enforced_so_no_repair_is_needed(registry):
+    """Conservative + a High market factor + verdict Match: only the schema is checked, so the reply is kept."""
+    script = happy("EQ_LC_01", "Match", P3=[p3(market="High")])
+    result, stub = run(script, registry, request(appetite="Conservative"))
     c = next(c for c in result.calls if c.step == "P4")
-    assert c.first_rule_violations == ["RULE1"] and c.rule_violations == []
-    assert not c.first_pass_valid and c.valid
-    assert result.holdings[0].verdict is Verdict.MISMATCH
+    assert c.attempts == 1 and c.first_pass_valid and c.valid
+    assert result.holdings[0].verdict is Verdict.MATCH
+    assert stub.steps().count("P4") == 1
 
 
 def test_failure_after_the_repair_is_could_not_assess_and_later_steps_are_skipped(registry):
@@ -258,12 +258,12 @@ def test_model_server_error_is_not_retried_and_does_not_crash(registry):
     assert result.calls[0].attempts == 1
 
 
-def test_model_verdict_that_differs_from_the_table_is_kept_but_warned(registry):
-    """Moderate, no counted High, so the table says Match. The model said Caution. P5 must follow the model."""
+def test_model_verdict_is_kept_and_not_compared_with_the_table(registry):
+    """Moderate, no counted High, so the table would say Match. The model said Caution. It is kept, with no warning."""
     result, _ = run(happy("EQ_LC_01", "Caution"), registry)
     h = result.holdings[0]
     assert h.verdict is Verdict.CAUTION
-    assert any("differs from the rule table" in w for w in h.warnings)
+    assert h.warnings == []
 
 
 def test_summary_failure_keeps_the_verdicts(registry):
@@ -276,11 +276,11 @@ def test_summary_failure_keeps_the_verdicts(registry):
     assert any("summary could not be produced" in w for w in result.warnings)
 
 
-def test_p5_with_wrong_holding_verdict_is_rejected_then_repaired(registry):
-    script = happy("EQ_LC_01", P5=[p5("EQ_LC_01", "Mismatch"), p5("EQ_LC_01", "Match")])
-    result, _ = run(script, registry)
+def test_p5_with_a_verdict_that_differs_from_p4_is_kept(registry):
+    """The P5 schema does not cross-check against P4, so a schema-valid summary is accepted."""
+    result, _ = run(happy("EQ_LC_01", P5=[p5("EQ_LC_01", "Mismatch")]), registry)
     c = result.calls[-1]
-    assert c.step == "P5" and c.first_rule_violations == ["P5"] and c.valid and not c.first_pass_valid
+    assert c.step == "P5" and c.attempts == 1 and c.valid and c.first_pass_valid
 
 
 # ---- the public function ---------------------------------------------------------------------
@@ -305,3 +305,83 @@ def test_result_can_be_dumped_to_json(registry):
     data = json.loads(result.model_dump_json())
     assert data["overall_verdict"] == "Match" and data["risk_appetite"] == "Moderate"
     assert data["calls"][0]["step"] == "P1" and data["holdings"][0]["verdict"] == "Match"
+
+
+# ---- several holdings -------------------------------------------------------------------------
+def _multi_request(appetite="Moderate"):
+    return PortfolioRequest(holdings=[Holding(instrument_id="EQ_LC_01", amount=500),
+                                      Holding(instrument_id="DEBT_ST_01", amount=300),
+                                      Holding(instrument_id="FD_01", amount=200)], risk_appetite=appetite)
+
+
+def _multi_script(p4_replies):
+    """P1..P4 are called once per holding in order. P5 lists all three holdings."""
+    ids = ["EQ_LC_01", "DEBT_ST_01", "FD_01"]
+    return {"P1": [P1_OK], "P2": [P2_OK], "P3": [p3(liquidity="Medium")], "P4": p4_replies,
+            "P5": [j({"master_summary": f"Overall the portfolio is a Mismatch for your chosen appetite. {DISCLAIMER}",
+                      "holding_summaries": [{"instrument_id": i, "verdict": v, "summary": f"Rated {v}."}
+                                            for i, v in zip(ids, ["Match", "Match", "Mismatch"], strict=True)]})]}
+
+
+def test_overall_verdict_is_the_worst_holding_verdict(registry):
+    script = _multi_script([p4("Match"), p4("Match"), p4("Mismatch", "One counted factor is High.")])
+    result, stub = run(script, registry, _multi_request("Moderate"))
+    assert result.status == "ok"
+    assert [h.verdict for h in result.holdings] == [Verdict.MATCH, Verdict.MATCH, Verdict.MISMATCH]
+    assert result.overall_verdict is Verdict.MISMATCH
+    assert stub.steps() == ["P1", "P2", "P3", "P4"] * 3 + ["P5"]
+
+
+def test_weights_add_up_and_each_holding_gets_its_own_flags(registry):
+    result, _ = run(_multi_script([p4("Match")] * 3), registry, _multi_request())
+    assert [h.weight_pct for h in result.holdings] == [50.0, 30.0, 20.0]
+    assert [h.concentration_flag for h in result.holdings] == [True, True, False]
+    assert [h.lock_in_flag for h in result.holdings] == [False, False, True]
+
+
+def test_one_failed_holding_does_not_hide_the_others(registry):
+    script = _multi_script([p4("Match")] * 3)
+    script["P2"] = [P2_OK, "not json", "still not json", P2_OK]        # the second holding fails P2 twice
+    script["P5"] = [j({"master_summary": f"Overall the portfolio is a Match for your chosen appetite. {DISCLAIMER}",
+                       "holding_summaries": [{"instrument_id": i, "verdict": "Match", "summary": "Rated Match."}
+                                             for i in ["EQ_LC_01", "FD_01"]]})]
+    result, _ = run(script, registry, _multi_request())
+    assert result.status == "partial"
+    assert [h.status for h in result.holdings] == ["assessed", "could_not_assess", "assessed"]
+    assert result.overall_verdict is Verdict.MATCH
+    assert any("1 of 3 holdings" in w for w in result.warnings)
+
+
+def test_p5_counts_concentration_for_the_whole_portfolio_even_when_a_holding_fails(registry):
+    """Regression: P5 used the number of assessed holdings, so one failure could drop concentration (n=1)."""
+    script = _multi_script([p4("Match")] * 3)
+    script["P2"] = [P2_OK, "bad", "bad", "bad", "bad"]               # holdings 2 and 3 fail
+    script["P5"] = [j({"master_summary": f"Overall the portfolio is a Match for your chosen appetite. {DISCLAIMER}",
+                       "holding_summaries": [{"instrument_id": "EQ_LC_01", "verdict": "Match", "summary": "Rated Match."}]})]
+    _, stub = run(script, registry, _multi_request())
+    p5_input = next(c for c in stub.calls if c["step"] == "P5")["messages"][-1]["content"]
+    assert "concentration" in p5_input          # 50% weight, 3 holdings in the request, so it still counts
+
+
+# ---- Python's concentration and liquidity levels win over the model's ------------------------
+def test_model_levels_are_kept_as_given_and_sent_to_p4(registry):
+    """The model rated a 1-year FD liquidity High. It is kept, and P4 sees High."""
+    script = happy("FD_01", P3=[p3(liquidity="High", concentration="Low")])
+    result, stub = run(script, registry, request("FD_01", appetite="Aggressive"))
+    levels = result.holdings[0].risk_factors.levels()
+    assert levels[Factor.LIQUIDITY] is Level.HIGH and levels[Factor.CONCENTRATION] is Level.LOW
+    assert result.holdings[0].warnings == []
+    p4_input = next(c for c in stub.calls if c["step"] == "P4")["messages"][-1]["content"]
+    assert '"liquidity": "High"' in p4_input.replace("'", '"')
+
+
+def test_model_levels_that_agree_with_python_give_no_warning(registry):
+    result, _ = run(happy("EQ_LC_01"), registry)
+    assert result.holdings[0].warnings == []
+
+
+def test_liquidity_without_a_lock_in_is_left_to_the_model(registry):
+    """'Hard to sell' is a judgement call, so a model High on a no-lock-in instrument is kept."""
+    script = happy("DEBT_CR_01", P3=[p3(liquidity="High")])
+    result, _ = run(script, registry, request("DEBT_CR_01", appetite="Aggressive"))
+    assert result.holdings[0].risk_factors.levels()[Factor.LIQUIDITY] is Level.HIGH

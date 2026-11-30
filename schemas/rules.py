@@ -1,31 +1,15 @@
-"""Deterministic helpers: the Python side of the rubric, plus a way to read rule IDs from errors.
-
-Used by the pipeline (overall verdict), the golden set builder (expected levels and verdicts) and the
-evaluation (rule-violation counts).
+"""Python helpers. The pipeline uses only `verdict_levels` (which levels go into the P4 prompt) and
+`overall_verdict` (worst holding verdict). `concentration_level`, `liquidity_level` and `expected_verdict`
+are NOT used at run time. They only build and check the golden-set labels offline.
 
 The verdict table is design.md section 6 (confirmed). Single-holding portfolios do not count
 concentration toward the verdict.
 """
 
-import re
 from collections.abc import Iterable, Mapping
-
-from pydantic import ValidationError
 
 from schemas import constants
 from schemas.common import Appetite, Factor, Level, Verdict
-
-_RULE_ID = re.compile(r"\b(RULE[1-4]|P5):")
-
-
-def rule_violations(exc: ValidationError) -> list[str]:
-    """Rule IDs (RULE1..RULE4, P5) found in a ValidationError. Empty if it failed for another reason."""
-    found: list[str] = []
-    for err in exc.errors():
-        m = _RULE_ID.search(str(err.get("msg", "")))
-        if m:
-            found.append(m.group(1))
-    return found
 
 
 # ---- Python-computed levels (design.md section 5): the LLM output should agree with these ----
@@ -54,8 +38,7 @@ def verdict_levels(levels: Mapping[Factor, Level], n_holdings: int) -> dict[Fact
     With a single holding the weight is always 100%, so concentration is always High and would push every
     Conservative and Moderate verdict away from Match. So a single-holding portfolio leaves concentration
     out of the verdict (it is still reported as a factor). With 2+ holdings it counts.
-    The same set must be used for the P4 prompt input and for RULE1 (RuleContext.factor_levels).
-    """
+        """
     if n_holdings <= 1:
         return {f: lv for f, lv in levels.items() if f is not Factor.CONCENTRATION}
     return dict(levels)
@@ -85,4 +68,4 @@ def overall_verdict(holding_verdicts: Iterable[Verdict]) -> Verdict:
 
 
 __all__ = ["Factor", "concentration_level", "expected_verdict", "liquidity_level", "overall_verdict",
-           "rule_violations", "verdict_levels"]
+           "verdict_levels"]

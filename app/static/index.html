@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio Risk Assessment</title>
+<style>
+  :root {
+    --ink: #1c2430; --muted: #5b6676; --line: #d9dee6; --bg: #f5f7fa; --card: #fff; --accent: #1f5fbf;
+    --match: #1a7f4b; --match-bg: #e3f4ea; --caution: #9a6700; --caution-bg: #fff3d1;
+    --mismatch: #b42318; --mismatch-bg: #fde7e4; --low: #1a7f4b; --medium: #9a6700; --high: #b42318;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  h2 { font-size: 1.05rem; margin: 0 0 12px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  section, .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin-bottom: 16px; }
+  label.field { display: block; font-weight: 600; margin-bottom: 6px; }
+  select { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; width: 100%; background: #fff; }
+  table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  fieldset { border: 0; padding: 0; margin: 0; }
+  legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
+  .radios { display: flex; gap: 10px; flex-wrap: wrap; }
+  .radios label { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  .radios label:has(input:checked) { border-color: var(--accent); background: #eaf1fc; }
+  button { font: inherit; font-weight: 600; background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 10px 22px; cursor: pointer; }
+  button:disabled { background: #a9b4c4; cursor: not-allowed; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #8db4f0; outline-offset: 2px; }
+  .hint { color: var(--muted); font-size: .9rem; margin-left: 12px; }
+  .status { padding: 14px 16px; border-radius: 8px; margin-bottom: 16px; }
+  .status.loading { background: #eaf1fc; border: 1px solid #c3d6f3; display: flex; gap: 12px; align-items: center; }
+  .status.error { background: var(--mismatch-bg); border: 1px solid #f2b8b2; color: var(--mismatch); }
+  .spinner { width: 18px; height: 18px; border: 3px solid #c3d6f3; border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite; flex: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+  .verdict { display: inline-block; font-weight: 700; padding: 3px 12px; border-radius: 999px; }
+  .v-Match { color: var(--match); background: var(--match-bg); }
+  .v-Caution { color: var(--caution); background: var(--caution-bg); }
+  .v-Mismatch { color: var(--mismatch); background: var(--mismatch-bg); }
+  .big { font-size: 1.25rem; padding: 6px 18px; }
+  .flags { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+  .flag { font-size: .88rem; border: 1px solid var(--line); border-radius: 6px; padding: 3px 10px; background: #fafbfc; }
+  .flag.on { border-color: var(--caution); background: var(--caution-bg); color: var(--caution); }
+  .disclaimer { font-style: italic; color: var(--muted); border-left: 3px solid var(--line); padding-left: 12px; margin: 12px 0 0; }
+  .warn { background: var(--caution-bg); border: 1px solid #ecd28a; color: #5e4200; border-radius: 8px; padding: 8px 12px; margin: 8px 0; font-size: .92rem; }
+  .holding h3 { margin: 0 0 4px; font-size: 1rem; display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .meta { color: var(--muted); font-size: .88rem; margin-bottom: 8px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+  .chip { font-size: .85rem; border-radius: 6px; padding: 2px 9px; border: 1px solid var(--line); background: #fafbfc; }
+  .chip b { font-weight: 600; }
+  .chip.Low { border-color: #a7d7bb; } .chip.Low b { color: var(--low); }
+  .chip.Medium { border-color: #e6cd85; } .chip.Medium b { color: var(--medium); }
+  .chip.High { border-color: #f0b1ab; background: var(--mismatch-bg); } .chip.High b { color: var(--high); }
+  .chip.unknown b { color: var(--muted); }
+  .chip.reported { border-style: dashed; }
+  ul.reasons { margin: 6px 0 0; padding-left: 20px; }
+  .failed { background: #f3f4f6; }
+  footer { color: var(--muted); font-size: .85rem; margin-top: 24px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Portfolio Risk Assessment</h1>
+  <p class="sub">Pick a portfolio and a risk appetite, then select Assess. This is a teaching simulation with made-up funds and data.</p>
+
+  <section aria-labelledby="h-portfolio">
+    <h2 id="h-portfolio">1. Your holdings</h2>
+    <label class="field" for="portfolio">Sample portfolio</label>
+    <select id="portfolio" disabled><option>Loading…</option></select>
+    <div style="overflow-x:auto; margin-top:12px">
+      <table aria-label="Holdings">
+        <thead><tr><th>Name</th><th>Type</th><th class="num">Amount (₹)</th><th class="num">Weight</th><th class="num">Lock-in</th></tr></thead>
+        <tbody id="rows"><tr><td colspan="5">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-appetite">
+    <h2 id="h-appetite">2. Your risk appetite</h2>
+    <fieldset>
+      <legend class="sr" style="position:absolute;left:-9999px">Risk appetite</legend>
+      <div class="radios" id="appetites" role="radiogroup" aria-labelledby="h-appetite"></div>
+    </fieldset>
+  </section>
+
+  <div style="margin-bottom:16px">
+    <button id="assess" type="button" disabled>Assess</button>
+    <span class="hint" id="hint">Choose a risk appetite to continue.</span>
+  </div>
+
+  <div id="status" role="status" aria-live="polite"></div>
+  <div id="result" hidden></div>
+
+  <footer id="footer"></footer>
+</main>
+
+<script>
+"use strict";
+// Everything from the server is put in the page as text nodes, never parsed as HTML.
+// The model's text is untrusted (a factsheet can try to inject into it), so it is never treated as HTML.
+const $ = (id) => document.getElementById(id);
+function el(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else e.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) if (kid != null) e.append(kid);
+  return e;
+}
+const inr = (n) => Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 });
+const FACTOR_LABEL = { market: "Market", credit: "Credit", liquidity: "Liquidity",
+                       interest_rate: "Interest rate", concentration: "Concentration", currency: "Currency" };
+const TYPE_LABEL = { equity_fund: "Equity fund", debt_fund: "Debt fund", hybrid_fund: "Hybrid fund", elss_fund: "ELSS fund",
+                     international_fund: "International fund", fixed_deposit: "Fixed deposit", savings_scheme: "Savings scheme" };
+
+let meta = null, current = null, busy = false;
+
+async function init() {
+  try {
+    const r = await fetch("/api/holdings");
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    meta = await r.json();
+  } catch (e) {
+    showError("Could not load the sample portfolios. Is the server running?");
+    return;
+  }
+  const sel = $("portfolio");
+  sel.replaceChildren(...meta.portfolios.map((p) => el("option", { value: p.id, text: p.name })));
+  sel.disabled = false;
+  sel.addEventListener("change", () => { choosePortfolio(); clearResult(); });
+  $("appetites").replaceChildren(...meta.appetites.map((a) =>
+    el("label", {}, el("input", { type: "radio", name: "appetite", value: a }), el("span", { text: a }))));   // none checked
+  $("appetites").addEventListener("change", () => { updateButton(); clearResult(); });
+  $("assess").addEventListener("click", assess);
+  $("footer").textContent = meta.disclaimer;
+  choosePortfolio();
+}
+
+function choosePortfolio() {
+  current = meta.portfolios.find((p) => p.id === $("portfolio").value);
+  $("rows").replaceChildren(...current.holdings.map((h) => el("tr", {},
+    el("td", { text: h.name }),
+    el("td", { text: TYPE_LABEL[h.instrument_type] || h.instrument_type }),
+    el("td", { class: "num", text: inr(h.amount) }),
+    el("td", { class: "num", text: h.weight_pct + "%" }),
+    el("td", { class: "num", text: h.lock_in_years > 0 ? h.lock_in_years + (h.lock_in_years === 1 ? " year" : " years") : "None" }))));
+  updateButton();
+}
+
+const chosenAppetite = () => { const c = document.querySelector('input[name="appetite"]:checked'); return c ? c.value : null; };
+function updateButton() {
+  $("assess").disabled = busy || !chosenAppetite() || !current;
+  $("hint").textContent = chosenAppetite() ? "" : "Choose a risk appetite to continue.";
+}
+function clearResult() { $("result").hidden = true; $("result").replaceChildren(); $("status").replaceChildren(); }
+function showError(msg) { $("status").replaceChildren(el("div", { class: "status error", text: msg })); }
+
+async function assess() {
+  const appetite = chosenAppetite();
+  if (!appetite || busy) return;
+  busy = true; updateButton(); clearResult();
+  const t0 = Date.now();
+  const timer = el("span", { text: "0s" });
+  $("status").replaceChildren(el("div", { class: "status loading" }, el("div", { class: "spinner" }),
+    el("div", {}, el("strong", { text: "Assessing… " }), timer,
+      el("div", { class: "meta", text: "A small model is running on this computer. Each holding takes about a minute, so a portfolio of five can take several minutes. Please keep this page open." }))));
+  const tick = setInterval(() => { timer.textContent = Math.round((Date.now() - t0) / 1000) + "s"; }, 1000);
+  try {
+    const r = await fetch("/api/assess", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ risk_appetite: appetite,
+                             holdings: current.holdings.map((h) => ({ instrument_id: h.instrument_id, amount: h.amount })) }),
+    });
+    if (!r.ok) {
+      let detail = "";
+      try { const j = await r.json(); detail = typeof j.detail === "string" ? j.detail : "The request was not valid."; } catch (_) {}
+      throw new Error(r.status === 422 ? "That request was not accepted: " + detail : detail || "The server returned an error (" + r.status + ").");
+    }
+    render(await r.json());
+    $("status").replaceChildren();
+  } catch (e) {
+    showError(e instanceof TypeError ? "Could not reach the server." : e.message);
+  } finally {
+    clearInterval(tick); busy = false; updateButton();
+  }
+}
+
+const verdictBadge = (v, big) => el("span", { class: "verdict v-" + v + (big ? " big" : ""), text: v });
+
+function render(res) {
+  const out = $("result");
+  const parts = [];
+
+  // 1. overall verdict, 2. flags
+  const top = el("div", { class: "card" }, el("h2", { text: "Result" }));
+  if (res.overall_verdict) {
+    top.append(el("div", {}, el("span", { text: "Overall for a " + res.risk_appetite + " appetite: " }), verdictBadge(res.overall_verdict, true)));
+  } else {
+    top.append(el("div", { class: "warn", text: "No holding could be assessed, so there is no overall verdict." }));
+  }
+  const conc = res.holdings.some((h) => h.concentration_flag), lock = res.holdings.some((h) => h.lock_in_flag);
+  top.append(el("div", { class: "flags" },
+    el("span", { class: "flag" + (conc ? " on" : ""), text: conc ? "Concentration: a holding is above " + meta.concentration_threshold_pct + "% of the portfolio" : "Concentration: none above " + meta.concentration_threshold_pct + "%" }),
+    el("span", { class: "flag" + (lock ? " on" : ""), text: lock ? "Lock-in: money is locked for a period" : "Lock-in: none" })));
+  for (const w of res.warnings) top.append(el("div", { class: "warn", text: w }));
+
+  // 3. master summary, 4. disclaimer
+  if (res.summary) {
+    // The model must include the disclaimer sentence. It is shown once, below, so cut it from this text.
+    const escaped = meta.disclaimer.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const body = res.summary.master_summary.replace(new RegExp("\\s*" + escaped, "i"), "").trim();
+    top.append(el("p", { text: body || res.summary.master_summary }));
+  } else if (res.overall_verdict) {
+    top.append(el("div", { class: "warn", text: "The written summary could not be produced. The verdicts below are still valid." }));
+  }
+  top.append(el("p", { class: "disclaimer", text: meta.disclaimer }));
+  parts.push(top);
+
+  // 5. one block per holding, 6. warnings on it
+  const summaries = new Map((res.summary ? res.summary.holding_summaries : []).map((s) => [s.instrument_id, s.summary]));
+  for (const h of res.holdings) parts.push(holdingBlock(h, summaries.get(h.instrument_id), res.holdings.length));
+
+  parts.push(el("p", { class: "meta", text: "Model: " + res.model + ". Time: " + res.latency_s + "s." }));
+  out.replaceChildren(...parts);
+  out.hidden = false;
+  out.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function holdingBlock(h, summary, n) {
+  const card = el("div", { class: "card holding" + (h.status === "assessed" ? "" : " failed") });
+  card.append(el("h3", {}, el("span", { text: h.name }), h.verdict ? verdictBadge(h.verdict) : el("span", { class: "meta", text: "Not assessed" })));
+  card.append(el("div", { class: "meta", text: "₹" + inr(h.amount) + " · " + Math.round(h.weight_pct * 10) / 10 + "% of portfolio" +
+    (h.lock_in_flag ? " · " + h.lock_in_years + "-year lock-in" : "") }));
+
+  if (h.status !== "assessed") {
+    card.append(el("div", { class: "warn", text: "This holding could not be assessed. Try again in a moment." }));
+    return card;
+  }
+  for (const w of h.warnings) card.append(el("div", { class: "warn", text: w }));
+
+  // with one holding the weight is always 100%, so concentration is shown but is not part of the verdict
+  const chips = h.risk_factors.factors.map((f) => {
+    const notCounted = n <= 1 && f.factor === "concentration";
+    return el("span", { class: "chip " + f.level + (notCounted ? " reported" : ""), title: f.rationale + (notCounted ? " (shown only: one holding is always 100%)" : "") },
+      el("span", { text: FACTOR_LABEL[f.factor] + ": " }), el("b", { text: f.level }));
+  });
+  card.append(el("div", { class: "chips", "aria-label": "Risk factors" }, chips));
+  if (summary) card.append(el("p", { text: summary }));
+  if (h.mismatch && h.mismatch.reasons.length) card.append(el("ul", { class: "reasons" }, h.mismatch.reasons.map((r) => el("li", { text: r }))));
+  return card;
+}
+
+init();
+</script>
+</body>
+</html>

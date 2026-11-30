@@ -10,5 +10,8 @@ __pycache__/
 # Secrets
 .env
 
+# Runtime logs (full prompts and model replies)
+logs/
+
 # Raw model output cache (regenerable)
 .cache/

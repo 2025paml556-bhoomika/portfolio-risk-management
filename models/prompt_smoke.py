@@ -29,10 +29,10 @@ sys.path.insert(0, str(ROOT))
 import schemas.outputs as outputs  # noqa: E402
 from models.client import ModelError, OllamaClient, Reply  # noqa: E402
 from registry import registry as reg_mod  # noqa: E402
-from schemas import Appetite, Factor, RuleContext, Verdict  # noqa: E402
+from schemas import Appetite, Factor  # noqa: E402
 from schemas.constants import DISCLAIMER  # noqa: E402
 from schemas.rules import (  # noqa: E402
-    concentration_level, expected_verdict, liquidity_level, overall_verdict, rule_violations, verdict_levels,
+    concentration_level, expected_verdict, liquidity_level, verdict_levels,
 )
 
 DEFAULT_IDS = [
@@ -83,7 +83,7 @@ class Runner:
         self.log = log_path.open("w", encoding="utf-8")
         self.calls: list[Call] = []
 
-    def run(self, step: str, inst: str, prompt_id: str, version: str, variables: dict, context: RuleContext | None):
+    def run(self, step: str, inst: str, prompt_id: str, version: str, variables: dict):
         """Render, call the model, validate. Returns (validated model or None, Call)."""
         p = self.registry.get(prompt_id, version, MODEL)
         rendered = p.render(variables)
@@ -99,13 +99,11 @@ class Runner:
         parsed, problem = None, ""
         try:
             data = json.loads(reply.text)
-            ctx = {"rules": context} if context else None
-            parsed = schema.model_validate(data, context=ctx)
+            parsed = schema.model_validate(data)
         except json.JSONDecodeError as exc:
             problem = f"not JSON ({exc.msg})" + (" [truncated]" if reply.truncated else "")
         except ValidationError as exc:
-            rules = rule_violations(exc)
-            problem = ("RULE: " + "; ".join(rules)) if rules else "schema: " + exc.errors()[0]["msg"][:90]
+            problem = "schema: " + exc.errors()[0]["msg"][:90]
         call = Call(step, inst, parsed is not None, problem, reply.latency_s, reply.tokens_out, reply.truncated)
         self.calls.append(call)
         self.log.write(json.dumps({
@@ -155,13 +153,12 @@ def assess(r: Runner, iid: str, m: dict, kind: str) -> dict:
     if not p2:
         return checks
 
-    # P3, both versions. The rules read lock-in and weight from the master record, not from the model.
+    # P3, both versions. Lock-in and weight come from the master record. Agreement with Python is only reported.
     profile = p2.model_dump(mode="json")
-    ctx3 = RuleContext(lock_in_years=m["lock_in_years"], weight_pct=100.0)
     p3_levels = None
     for ver in ("1.0.0", "1.1.0"):
         p3, _ = r.run(f"P3 v{ver}", iid, "risk_factor_classifier", ver,
-                      {"profile": profile, "weight_pct": 100}, ctx3)
+                      {"profile": profile, "weight_pct": 100})
         checks[f"p3_{ver}"] = bool(p3)
         if p3:
             lv = p3.levels()
@@ -181,12 +178,11 @@ def assess(r: Runner, iid: str, m: dict, kind: str) -> dict:
     reported = {f: lv for f, lv in p3_levels.items() if f not in counted}
     mod_result = None
     for app in Appetite:
-        ctx4 = RuleContext(appetite=app, factor_levels=counted)
         p4, _ = r.run(f"P4 {app.value[:4]}", iid, "profile_mismatch_validator", "1.0.0", {
             "appetite": app.value, "n_holdings": 1,
             "counted_levels": {f.value: lv.value for f, lv in counted.items()},
             "reported_only_levels": {f.value: lv.value for f, lv in reported.items()},
-        }, ctx4)
+        })
         want = expected_verdict(app, p3_levels, 1)
         checks[f"p4_{app.value}"] = bool(p4)
         checks[f"p4_{app.value}_verdict"] = bool(p4) and p4.verdict is want
@@ -202,10 +198,9 @@ def assess(r: Runner, iid: str, m: dict, kind: str) -> dict:
     holdings = [{"instrument_id": iid, "name": m["name"], "weight_pct": 100, "lock_in_years": m["lock_in_years"],
                  "verdict": verdict.value, "high_factors": highs,
                  "reasons": p4.reasons if p4 else [f"{len(highs)} counted factor(s) are High."]}]
-    ctx5 = RuleContext(holding_verdicts={iid: verdict}, overall_verdict=overall_verdict([verdict]))
     p5, _ = r.run("P5", iid, "portfolio_risk_summary", "1.0.0", {
         "appetite": "Moderate", "overall_verdict": verdict.value, "disclaimer": DISCLAIMER, "holdings": holdings,
-    }, ctx5)
+    })
     checks["p5"] = bool(p5)
     return checks
 

@@ -5,7 +5,7 @@ Source: the Implementation Reference and `plan.md`. If this file and the code di
 ## 1. Scope
 
 - Customer self-service risk check. Output is information about risk, never buy, sell or hold advice.
-- **Phase 1:** one holding per portfolio (`MAX_HOLDINGS = 1`). **Phase 2:** many holdings (the Reference allows 1–30).
+- **Phase 1:** one holding per portfolio. **Now:** up to 6 holdings per request (`MAX_HOLDINGS = 6`, a latency limit; the Reference allows 1–30). The sample portfolios have 5.
 - Python computes numbers and flags. LLM prompts interpret. The LLM never computes weights, totals or the overall verdict.
 
 ## 2. Python vs LLM
@@ -50,7 +50,7 @@ Factors: market, credit, liquidity, interest_rate, concentration, currency. Leve
 | Concentration | weight above 25% | 15 to 25% | below 15% |
 | Currency | foreign-currency exposure | partial | none |
 
-Concentration and liquidity levels come from Python-computed values (weight, `lock_in_years`), so the LLM should agree with them.
+Python computes the weight and reads `lock_in_years` and passes them to the prompts. The model's factor levels are kept as it gives them. Python does not replace or correct them.
 
 ## 6. Verdict rules
 
@@ -70,14 +70,14 @@ Overall portfolio verdict (Python):
 - Phase 1: equals the one holding's verdict.
 - Phase 2: the worst holding verdict (`Mismatch` > `Caution` > `Match`). For Moderate, the count of High factors across the whole portfolio is also checked. Define the exact rule before Phase 2 starts.
 
-## 7. Business rules (Pydantic validators)
+## 7. Checks (no business rules)
 
-1. Conservative with a High factor: the verdict cannot be `Match`.
-2. `lock_in_years` above 0: the `liquidity` factor must be present.
-3. Weight above 25%: the `concentration` factor must be present.
-4. Summary text has no buy, sell or hold advice, and the master summary contains "This is information, not investment advice."
+Only two kinds of check exist:
 
-Prompt 5 Python checks: one entry in `holding_summaries` per holding, each verdict equals the prompt 4 verdict, and the master summary states the overall verdict.
+1. **Input checks (before any model call, 422 on failure):** 1 to MAX_HOLDINGS holdings, no duplicate `instrument_id`, id pattern and length, amount above 0 and finite, `instrument_id` must exist in the master data.
+2. **Schema checks on every model reply:** valid JSON, exact field names (`extra=forbid`), types, enums (levels, factors, verdicts, asset classes), length limits, list sizes, unique factors in P3. A failing reply gets one repair retry.
+
+There are no business-rule validators and no Python overrides. The model's verdicts and levels are used as given. Python's only decisions are the inputs it passes in (weight, lock-in, which levels go into the P4 prompt) and the overall verdict (worst holding verdict).
 
 ## 8. Prompts
 
@@ -102,5 +102,5 @@ Each at least 500 tokens, total at least 4,000, counted with the Qwen tokenizer.
 
 - Golden set: 24 cases (10 normal, 6 edge, 8 adversarial). Phase 1 starts with about 18 single-holding cases.
 - Each prompt is scored on the correct output of the previous step. One end-to-end pass is run as well.
-- Metrics: first-pass and after-repair validity, accuracy and macro-F1, rule violations, injection-block rate, p50 and p95 latency, tokens.
+- Metrics: first-pass and after-repair validity, accuracy and macro-F1, injection-block rate, p50 and p95 latency, tokens.
 - The judge is one of the three open models, used for summaries only. Calibrate on at least 5 hand-scored cases.

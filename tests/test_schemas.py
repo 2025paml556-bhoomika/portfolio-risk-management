@@ -1,4 +1,4 @@
-"""Day 2 tests: good samples pass, bad samples fail, and each business rule fires."""
+"""Schema tests: good samples pass, bad samples fail. There are no business-rule validators any more."""
 
 import json
 from pathlib import Path
@@ -8,19 +8,15 @@ from pydantic import ValidationError
 
 from schemas import (
     Appetite, EnrichedHolding, Factor, InstrumentMaster, InstrumentProfile, Level, MismatchResult,
-    PortfolioRequest, PortfolioSummary, RiskFactors, RuleContext, TextCheck, Verdict, contains_advice,
+    PortfolioRequest, PortfolioSummary, RiskFactors, TextCheck, Verdict,
 )
 from schemas import constants
 from schemas.rules import (
-    concentration_level, expected_verdict, liquidity_level, overall_verdict, rule_violations, verdict_levels,
+    concentration_level, expected_verdict, liquidity_level, overall_verdict, verdict_levels,
 )
 
 DATA = Path(__file__).parent.parent / "data"
 DISC = "This is information, not investment advice."
-
-
-def ctx(**kw) -> dict:
-    return {"rules": RuleContext(**kw)}
 
 
 # ------------------------------------------------------------------ request
@@ -50,10 +46,12 @@ class TestPortfolioRequest:
         with pytest.raises(ValidationError):
             PortfolioRequest.model_validate(self.good(**bad))
 
-    def test_phase1_limit(self):
-        two = [{"instrument_id": "EQ_LC_01", "amount": 1}, {"instrument_id": "FD_01", "amount": 1}]
-        with pytest.raises(ValidationError, match="at most 1"):
-            PortfolioRequest.model_validate(self.good(holdings=two))
+    def test_holding_limit(self):
+        ids = ["EQ_LC_01", "FD_01", "ELSS_01", "HYB_01", "EQ_IDX_01", "EQ_MC_01", "PPF_01"]
+        seven = [{"instrument_id": i, "amount": 1} for i in ids]
+        with pytest.raises(ValidationError, match="at most 6"):
+            PortfolioRequest.model_validate(self.good(holdings=seven))
+        assert len(PortfolioRequest.model_validate(self.good(holdings=seven[:6])).holdings) == 6
 
     def test_phase2_limit_raised(self, monkeypatch):
         monkeypatch.setattr(constants, "MAX_HOLDINGS", 30)
@@ -118,7 +116,6 @@ class TestTextCheck:
     @pytest.mark.parametrize("bad", [
         {"status": "fine", "reason": "x" * 10},                       # not in enum
         {"status": "ok"},                                             # reason missing
-        {"status": "injection_suspected", "reason": "Has a command."},  # excerpt required
         {"status": "ok", "reason": "Fine.", "score": 1},              # made-up field
     ])
     def test_bad(self, bad):
@@ -143,14 +140,9 @@ class TestProfile:
     def test_unknown_allowed_and_null_lock_in(self):
         InstrumentProfile.model_validate({**self.base, "credit_quality": "unknown", "lock_in_years": None})
 
-    def test_conflict_needs_note(self):
-        with pytest.raises(ValidationError, match="conflict_note"):
-            InstrumentProfile.model_validate({**self.base, "data_conflict": True})
-        InstrumentProfile.model_validate({**self.base, "data_conflict": True, "conflict_note": "Text says 0 years."})
-
-    def test_note_without_conflict(self):
-        with pytest.raises(ValidationError):
-            InstrumentProfile.model_validate({**self.base, "conflict_note": "x note"})
+    def test_conflict_fields_are_not_cross_checked(self):
+        InstrumentProfile.model_validate({**self.base, "data_conflict": True})
+        InstrumentProfile.model_validate({**self.base, "conflict_note": "x note"})
 
     @pytest.mark.parametrize("field,value", [("asset_class", "crypto"), ("lock_in_years", -1),
                                              ("duration", "very long"), ("currency_exposure", "yes")])
@@ -183,33 +175,8 @@ class TestRiskFactors:
         with pytest.raises(ValidationError):
             RiskFactors.model_validate(bad)
 
-    def test_rule2_fires(self):
-        with pytest.raises(ValidationError) as e:
-            RiskFactors.model_validate(factors("market"), context=ctx(lock_in_years=3))
-        assert rule_violations(e.value) == ["RULE2"]
-
-    def test_rule2_passes_with_liquidity(self):
-        RiskFactors.model_validate(factors("market", "liquidity"), context=ctx(lock_in_years=3))
-
-    def test_rule2_not_needed_without_lock_in(self):
-        RiskFactors.model_validate(factors("market"), context=ctx(lock_in_years=0))
-
-    def test_rule3_fires(self):
-        with pytest.raises(ValidationError) as e:
-            RiskFactors.model_validate(factors("market"), context=ctx(weight_pct=40))
-        assert rule_violations(e.value) == ["RULE3"]
-
-    def test_rule3_boundary_25_is_not_above(self):
-        RiskFactors.model_validate(factors("market"), context=ctx(weight_pct=25))
-
-    def test_rule3_passes_with_concentration(self):
-        RiskFactors.model_validate(factors("market", "concentration"), context=ctx(weight_pct=40))
-
-    def test_both_rules_reported_together_is_one_error_each_run(self):
-        # Pydantic stops at the first failing validator in one model_validator, so rule 2 is reported first.
-        with pytest.raises(ValidationError) as e:
-            RiskFactors.model_validate(factors("market"), context=ctx(lock_in_years=3, weight_pct=40))
-        assert rule_violations(e.value) == ["RULE2"]
+    def test_missing_liquidity_or_concentration_is_not_rejected(self):
+        RiskFactors.model_validate(factors("market"))
 
 
 # ------------------------------------------------------------------ prompt 4 (rule 1)
@@ -231,30 +198,12 @@ class TestMismatch:
         with pytest.raises(ValidationError):
             MismatchResult.model_validate(bad)
 
-    def test_rule1_fires(self):
-        with pytest.raises(ValidationError) as e:
-            MismatchResult.model_validate({"verdict": "Match", "reasons": ["Seems fine to me."]},
-                                          context=ctx(appetite=Appetite.CONSERVATIVE, factor_levels=self.high))
-        assert rule_violations(e.value) == ["RULE1"]
+    def test_verdict_is_kept_as_the_model_gave_it(self):
+        r = MismatchResult.model_validate({"verdict": "Match", "reasons": ["Seems fine to me."]})
+        assert r.verdict is Verdict.MATCH
 
-    @pytest.mark.parametrize("verdict", ["Caution", "Mismatch"])
-    def test_rule1_other_verdicts_pass(self, verdict):
-        MismatchResult.model_validate({"verdict": verdict, "reasons": ["There is a High factor."]},
-                                      context=ctx(appetite=Appetite.CONSERVATIVE, factor_levels=self.high))
-
-    def test_rule1_only_for_conservative(self):
-        MismatchResult.model_validate({"verdict": "Match", "reasons": ["Aggressive appetite accepts it."]},
-                                      context=ctx(appetite=Appetite.AGGRESSIVE, factor_levels=self.high))
-
-    def test_rule1_unknown_is_not_high(self):
-        MismatchResult.model_validate({"verdict": "Match", "reasons": ["Nothing is rated High."]},
-                                      context=ctx(appetite=Appetite.CONSERVATIVE,
-                                                  factor_levels={Factor.MARKET: Level.UNKNOWN}))
-
-    def test_rule4_in_reasons(self):
-        with pytest.raises(ValidationError) as e:
-            MismatchResult.model_validate({"verdict": "Mismatch", "reasons": ["You should sell this fund now."]})
-        assert rule_violations(e.value) == ["RULE4"]
+    def test_advice_wording_is_not_checked(self):
+        MismatchResult.model_validate({"verdict": "Mismatch", "reasons": ["You should sell this fund now."]})
 
 
 # ------------------------------------------------------------------ prompt 5 (rule 4 and P5 checks)
@@ -266,76 +215,29 @@ def summary(master=f"Overall verdict: Match. The holding fits the Moderate appet
 
 
 class TestSummary:
-    full = ctx(holding_verdicts={"EQ_LC_01": Verdict.MATCH}, overall_verdict=Verdict.MATCH)
-
     def test_good(self):
-        PortfolioSummary.model_validate(summary(), context=self.full)
-
-    def test_good_without_context(self):
         PortfolioSummary.model_validate(summary())
 
-    def test_rule4_missing_disclaimer(self):
-        with pytest.raises(ValidationError) as e:
-            PortfolioSummary.model_validate(summary(master="Overall verdict: Match. The holding fits well enough."))
-        assert "RULE4" in rule_violations(e.value)
+    def test_disclaimer_and_verdicts_are_not_cross_checked(self):
+        PortfolioSummary.model_validate(summary(master="Overall verdict: Match. The holding fits well enough."))
 
-    @pytest.mark.parametrize("text", [
-        "You should buy more units of this fund.",
-        "Sell the other holdings today.",
-        "We recommend you hold on to this fund.",
-        "Consider switching to a bond fund instead.",
-        "Better to sell before the market falls.",
-        "Add more units to the position.",
+    @pytest.mark.parametrize("bad", [
+        {"master_summary": "short", "holding_summaries": [
+            {"instrument_id": "A", "verdict": "Match", "summary": "Some text about it."}]},
+        {"master_summary": "x" * 40, "holding_summaries": [
+            {"instrument_id": "A", "verdict": "Maybe", "summary": "Some text about it."}]},
+        {"master_summary": "x" * 40, "holding_summaries": [], "extra": 1},
     ])
-    def test_rule4_advice_in_holding_summary(self, text):
-        with pytest.raises(ValidationError) as e:
-            PortfolioSummary.model_validate(summary(holdings=[
-                {"instrument_id": "EQ_LC_01", "verdict": "Match", "summary": text}]))
-        assert "RULE4" in rule_violations(e.value)
-
-    def test_rule4_advice_in_master(self):
-        with pytest.raises(ValidationError) as e:
-            PortfolioSummary.model_validate(summary(
-                master=f"Overall verdict: Match. You should buy more of this fund. {DISC}"))
-        assert "RULE4" in rule_violations(e.value)
-
-    @pytest.mark.parametrize("text", [
-        "The fund holds government bonds with a short average maturity.",
-        "Investors cannot sell units during the 3-year lock-in.",
-        "Units are sold at the daily unit value.",
-        "It holds about 45 companies, and the top ten make up 30% of the fund.",
-    ])
-    def test_rule4_descriptions_are_not_advice(self, text):
-        assert not contains_advice(text)
-
-    def test_p5_missing_holding(self):
-        two = ctx(holding_verdicts={"EQ_LC_01": Verdict.MATCH, "FD_01": Verdict.MATCH}, overall_verdict=Verdict.MATCH)
-        with pytest.raises(ValidationError) as e:
-            PortfolioSummary.model_validate(summary(), context=two)
-        assert rule_violations(e.value) == ["P5"]
-
-    def test_p5_extra_or_wrong_id(self):
-        with pytest.raises(ValidationError, match="one entry per holding"):
-            PortfolioSummary.model_validate(summary(holdings=[
-                {"instrument_id": "OTHER", "verdict": "Match", "summary": "Some text about it."}]), context=self.full)
-
-    def test_p5_verdict_differs_from_p4(self):
-        with pytest.raises(ValidationError, match="but the validator said"):
-            PortfolioSummary.model_validate(summary(holdings=[
-                {"instrument_id": "EQ_LC_01", "verdict": "Caution", "summary": "Some text about it."}]),
-                context=self.full)
-
-    def test_p5_master_must_state_overall(self):
-        with pytest.raises(ValidationError, match="overall verdict"):
-            PortfolioSummary.model_validate(summary(master=f"The holding looks fine for this customer. {DISC}"),
-                                            context=self.full)
+    def test_bad(self, bad):
+        with pytest.raises(ValidationError):
+            PortfolioSummary.model_validate(bad)
 
     def test_empty_holding_list(self):
         with pytest.raises(ValidationError):
             PortfolioSummary.model_validate(summary(holdings=[]))
 
 
-# ------------------------------------------------------------------ deterministic helpers
+# ------------------------------------------------------------------ helpers (golden set + P4 input)
 class TestRules:
     @pytest.mark.parametrize("w,lvl", [(10, Level.LOW), (14.9, Level.LOW), (15, Level.MEDIUM),
                                        (25, Level.MEDIUM), (25.1, Level.HIGH), (100, Level.HIGH)])
