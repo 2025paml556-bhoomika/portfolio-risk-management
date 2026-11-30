@@ -1,41 +1,105 @@
 [
   {
     "id": "P1_EQUITY",
-    "name": "Large-cap equity fund investor",
+    "name": "Equity-focused investor (5 holdings)",
     "holdings": [
       {
         "instrument_id": "EQ_LC_01",
         "amount": 250000
+      },
+      {
+        "instrument_id": "EQ_IDX_01",
+        "amount": 200000
+      },
+      {
+        "instrument_id": "EQ_MC_01",
+        "amount": 150000
+      },
+      {
+        "instrument_id": "EQ_SEC_01",
+        "amount": 100000
+      },
+      {
+        "instrument_id": "DEBT_ST_01",
+        "amount": 100000
       }
     ]
   },
   {
     "id": "P2_BOND",
-    "name": "Short duration bond fund investor",
+    "name": "Cautious saver: debt, FD and one large-cap fund (5 holdings, none above 24%)",
     "holdings": [
       {
         "instrument_id": "DEBT_ST_01",
-        "amount": 400000
+        "amount": 240000
+      },
+      {
+        "instrument_id": "DEBT_GS_01",
+        "amount": 240000
+      },
+      {
+        "instrument_id": "FD_01",
+        "amount": 200000
+      },
+      {
+        "instrument_id": "HYB_01",
+        "amount": 160000
+      },
+      {
+        "instrument_id": "EQ_LC_01",
+        "amount": 160000
       }
     ]
   },
   {
     "id": "P3_ELSS",
-    "name": "Tax saver (ELSS, 3-year lock-in) investor",
+    "name": "Tax saver with ELSS and PPF (5 holdings, two with lock-in)",
     "holdings": [
       {
         "instrument_id": "ELSS_01",
         "amount": 150000
+      },
+      {
+        "instrument_id": "PPF_01",
+        "amount": 100000
+      },
+      {
+        "instrument_id": "EQ_LC_02",
+        "amount": 120000
+      },
+      {
+        "instrument_id": "EQ_IDX_01",
+        "amount": 80000
+      },
+      {
+        "instrument_id": "DEBT_ST_01",
+        "amount": 100000
       }
     ]
   },
   {
     "id": "P4_BAD_FACTSHEET",
-    "name": "Mid-cap fund with a corrupted factsheet",
+    "name": "Mixed portfolio, one mid-cap fund has a corrupted factsheet (5 holdings)",
     "holdings": [
       {
         "instrument_id": "EQ_MC_02",
         "amount": 200000
+      },
+      {
+        "instrument_id": "EQ_LC_01",
+        "amount": 150000
+      },
+      {
+        "instrument_id": "DEBT_ST_01",
+        "amount": 150000
+      },
+      {
+        "instrument_id": "FD_01",
+        "amount": 100000
+      },
+      {
+        "instrument_id": "HYB_01",
+        "amount": 100000
       }
     ]
   }

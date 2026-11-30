@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 import time
@@ -23,6 +24,7 @@ from dotenv import load_dotenv
 ROOT = Path(__file__).resolve().parent.parent
 _THINK = re.compile(r"<think>.*?</think>", re.DOTALL)
 _FENCE = re.compile(r"^```(?:json)?\s*(.*?)\s*```$", re.DOTALL)
+log = logging.getLogger("ollama")
 
 
 class ModelError(RuntimeError):
@@ -80,10 +82,12 @@ class OllamaClient:
             self.url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"}
         )
         start = time.perf_counter()
+        log.debug("POST %s model=%s options=%s format=%s", self.url, self.tag, body["options"], body.get("format"))
         try:
             with urllib.request.urlopen(req, timeout=d["timeout_s"]) as resp:
                 data = json.loads(resp.read())
         except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+            log.error("Ollama call failed after %.1fs: %s: %s", time.perf_counter() - start, type(exc).__name__, exc)
             raise ModelError(f"{type(exc).__name__}: {exc}. Is `ollama serve` running and is "
                              f"`{self.tag}` pulled?") from exc
         latency = time.perf_counter() - start
