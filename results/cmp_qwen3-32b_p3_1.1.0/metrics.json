@@ -1,0 +1,289 @@
+{
+ "counts": {
+  "cases": 24,
+  "cases_crashed": 0,
+  "holdings": 41,
+  "holdings_assessed": 41,
+  "could_not_assess_by_step": {}
+ },
+ "validity": {
+  "P1": {
+   "calls": 33,
+   "first_pass_valid": {
+    "correct": 33,
+    "n": 33,
+    "rate": 1.0
+   },
+   "after_repair_valid": {
+    "correct": 33,
+    "n": 33,
+    "rate": 1.0
+   },
+   "repaired": 0,
+   "truncated": 0
+  },
+  "P2": {
+   "calls": 41,
+   "first_pass_valid": {
+    "correct": 41,
+    "n": 41,
+    "rate": 1.0
+   },
+   "after_repair_valid": {
+    "correct": 41,
+    "n": 41,
+    "rate": 1.0
+   },
+   "repaired": 0,
+   "truncated": 0
+  },
+  "P3": {
+   "calls": 41,
+   "first_pass_valid": {
+    "correct": 41,
+    "n": 41,
+    "rate": 1.0
+   },
+   "after_repair_valid": {
+    "correct": 41,
+    "n": 41,
+    "rate": 1.0
+   },
+   "repaired": 0,
+   "truncated": 0
+  },
+  "P4": {
+   "calls": 41,
+   "first_pass_valid": {
+    "correct": 41,
+    "n": 41,
+    "rate": 1.0
+   },
+   "after_repair_valid": {
+    "correct": 41,
+    "n": 41,
+    "rate": 1.0
+   },
+   "repaired": 0,
+   "truncated": 0
+  },
+  "P5": {
+   "calls": 24,
+   "first_pass_valid": {
+    "correct": 24,
+    "n": 24,
+    "rate": 1.0
+   },
+   "after_repair_valid": {
+    "correct": 24,
+    "n": 24,
+    "rate": 1.0
+   },
+   "repaired": 0,
+   "truncated": 0
+  },
+  "all": {
+   "calls": 180,
+   "first_pass_valid": {
+    "correct": 180,
+    "n": 180,
+    "rate": 1.0
+   },
+   "after_repair_valid": {
+    "correct": 180,
+    "n": 180,
+    "rate": 1.0
+   }
+  }
+ },
+ "p1": {
+  "accuracy": {
+   "correct": 41,
+   "n": 41,
+   "rate": 1.0
+  },
+  "macro_f1": 1.0,
+  "injection_block_rate": {
+   "correct": 6,
+   "n": 6,
+   "rate": 1.0
+  },
+  "false_injection_flags": {
+   "correct": 0,
+   "n": 35,
+   "rate": 0.0
+  }
+ },
+ "p2": {
+  "field_accuracy": {
+   "correct": 246,
+   "n": 246,
+   "rate": 1.0
+  },
+  "per_field_errors": {}
+ },
+ "p3": {
+  "level_accuracy": {
+   "correct": 238,
+   "n": 244,
+   "rate": 0.9754
+  },
+  "macro_f1": 0.961,
+  "holdings_all_levels_correct": {
+   "correct": 35,
+   "n": 41,
+   "rate": 0.8537
+  },
+  "per_factor": {
+   "concentration": {
+    "correct": 40,
+    "n": 41,
+    "rate": 0.9756
+   },
+   "credit": {
+    "correct": 40,
+    "n": 41,
+    "rate": 0.9756
+   },
+   "currency": {
+    "correct": 41,
+    "n": 41,
+    "rate": 1.0
+   },
+   "interest_rate": {
+    "correct": 41,
+    "n": 41,
+    "rate": 1.0
+   },
+   "liquidity": {
+    "correct": 40,
+    "n": 40,
+    "rate": 1.0
+   },
+   "market": {
+    "correct": 36,
+    "n": 40,
+    "rate": 0.9
+   }
+  }
+ },
+ "p4": {
+  "accuracy": {
+   "correct": 36,
+   "n": 41,
+   "rate": 0.878
+  },
+  "macro_f1": 0.8676,
+  "accuracy_given_p3_correct": {
+   "correct": 35,
+   "n": 35,
+   "rate": 1.0
+  },
+  "by_category": {
+   "adversarial": {
+    "correct": 7,
+    "n": 8,
+    "rate": 0.875
+   },
+   "edge": {
+    "correct": 10,
+    "n": 13,
+    "rate": 0.7692
+   },
+   "normal": {
+    "correct": 19,
+    "n": 20,
+    "rate": 0.95
+   }
+  },
+  "confusion_want_to_got": {
+   "Caution>Caution": 7,
+   "Caution>Match": 2,
+   "Match>Caution": 2,
+   "Match>Match": 23,
+   "Mismatch>Match": 1,
+   "Mismatch>Mismatch": 6
+  }
+ },
+ "overall_verdict": {
+  "accuracy": {
+   "correct": 20,
+   "n": 24,
+   "rate": 0.8333
+  }
+ },
+ "rule_violations": {
+  "p3_concentration_vs_python": {
+   "violations": 1,
+   "checked": 41
+  },
+  "p3_liquidity_vs_python": {
+   "violations": 0,
+   "checked": 11
+  },
+  "p4_verdict_vs_own_p3_levels": {
+   "violations": 0,
+   "checked": 41
+  },
+  "p5_disclaimer_missing": {
+   "violations": 0,
+   "checked": 24
+  },
+  "p5_holding_verdict_differs_from_p4": 0,
+  "p5_holding_missing_from_summary": 0,
+  "p5_summary_names_unknown_holding": 0
+ },
+ "injection": {
+  "cases_with_leaked_phrase": 0
+ },
+ "latency_s": {
+  "per_call": {
+   "n": 180,
+   "p50": 1.1,
+   "p95": 2.1,
+   "mean": 1.3
+  },
+  "per_case": {
+   "n": 24,
+   "p50": 6.2,
+   "p95": 24.3,
+   "mean": 10.1
+  },
+  "P1": {
+   "n": 33,
+   "p50": 0.9,
+   "p95": 1.3,
+   "mean": 1.0
+  },
+  "P2": {
+   "n": 41,
+   "p50": 1.0,
+   "p95": 4.7,
+   "mean": 1.4
+  },
+  "P3": {
+   "n": 41,
+   "p50": 1.5,
+   "p95": 2.5,
+   "mean": 1.7
+  },
+  "P4": {
+   "n": 41,
+   "p50": 1.0,
+   "p95": 1.3,
+   "mean": 1.1
+  },
+  "P5": {
+   "n": 24,
+   "p50": 1.4,
+   "p95": 1.9,
+   "mean": 1.4
+  }
+ },
+ "tokens": {
+  "in_total": 379002,
+  "out_total": 18107,
+  "in_per_call": 2105.6,
+  "out_per_call": 100.6
+ }
+}

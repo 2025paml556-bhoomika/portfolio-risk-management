@@ -1,0 +1,258 @@
+{
+ "id": "E02",
+ "cache_key": "5267b90cb5084f9064e647e8",
+ "from_cache": false,
+ "request": {
+  "holdings": [
+   {
+    "instrument_id": "DEBT_AA_01",
+    "amount": 200000.0
+   }
+  ],
+  "risk_appetite": "Conservative"
+ },
+ "score": {
+  "case": {
+   "id": "E02",
+   "category": "edge",
+   "seconds": 20.9,
+   "error": null,
+   "status": "ok",
+   "overall_want": "Match",
+   "overall_got": "Match",
+   "overall_ok": true,
+   "leaked": [],
+   "p5": {
+    "summary_present": true,
+    "disclaimer_missing": false,
+    "holding_verdict_mismatch": 0,
+    "holding_missing": 0,
+    "unknown_holding": 0
+   }
+  },
+  "holdings": [
+   {
+    "case": "E02",
+    "category": "edge",
+    "instrument_id": "DEBT_AA_01",
+    "appetite": "Conservative",
+    "weight_pct": 100.0,
+    "assessed": true,
+    "failed_step": "",
+    "p1_want": "empty",
+    "p1_got": "empty",
+    "p1_ok": true,
+    "p2_ok": 6,
+    "p2_n": 6,
+    "p2_wrong": "",
+    "levels_ok": 6,
+    "levels_n": 6,
+    "levels_wrong": "",
+    "p3_all_ok": true,
+    "verdict_want": "Match",
+    "verdict_got": "Match",
+    "verdict_ok": true,
+    "viol_concentration": false,
+    "viol_liquidity": null,
+    "viol_p4_inconsistent": false,
+    "model_seconds": 16.3,
+    "tokens_in": 6688,
+    "tokens_out": 1713,
+    "p3_pairs": [
+     [
+      "market",
+      "Low",
+      "Low"
+     ],
+     [
+      "credit",
+      "Medium",
+      "Medium"
+     ],
+     [
+      "liquidity",
+      "Low",
+      "Low"
+     ],
+     [
+      "interest_rate",
+      "Medium",
+      "Medium"
+     ],
+     [
+      "concentration",
+      "High",
+      "High"
+     ],
+     [
+      "currency",
+      "Low",
+      "Low"
+     ]
+    ]
+   }
+  ]
+ },
+ "result": {
+  "status": "ok",
+  "risk_appetite": "Conservative",
+  "total_amount": 200000.0,
+  "overall_verdict": "Match",
+  "summary": {
+   "master_summary": "The overall result is Match for your Conservative appetite. The portfolio has no counted High risk factors, though concentration is shown for information as it represents 100% of holdings. This is information, not investment advice.",
+   "holding_summaries": [
+    {
+     "instrument_id": "DEBT_AA_01",
+     "verdict": "Match",
+     "summary": "Kestrel AA Corporate Bond Fund has no counted High risk factors, fitting a Conservative appetite. Concentration is noted as High for information only, as it makes up all of the portfolio."
+    }
+   ]
+  },
+  "holdings": [
+   {
+    "instrument_id": "DEBT_AA_01",
+    "name": "Kestrel AA Corporate Bond Fund",
+    "amount": 200000.0,
+    "weight_pct": 100.0,
+    "concentration_flag": true,
+    "lock_in_flag": false,
+    "lock_in_years": 0.0,
+    "status": "assessed",
+    "error": null,
+    "factsheet_status": "missing",
+    "factsheet_used": false,
+    "text_check": null,
+    "profile": {
+     "asset_class": "debt",
+     "description": "A debt fund investing primarily in AA-rated corporate bonds.",
+     "lock_in_years": 0.0,
+     "credit_quality": "AA",
+     "duration": "medium",
+     "currency_exposure": "none",
+     "data_conflict": false,
+     "conflict_note": null
+    },
+    "risk_factors": {
+     "factors": [
+      {
+       "factor": "market",
+       "level": "Low",
+       "rationale": "Debt funds are not exposed to equity market swings."
+      },
+      {
+       "factor": "credit",
+       "level": "Medium",
+       "rationale": "AA-rated bonds have moderate default risk."
+      },
+      {
+       "factor": "liquidity",
+       "level": "Low",
+       "rationale": "No lock-in allows immediate redemptions."
+      },
+      {
+       "factor": "interest_rate",
+       "level": "Medium",
+       "rationale": "Medium-duration bonds react to rate changes."
+      },
+      {
+       "factor": "concentration",
+       "level": "High",
+       "rationale": "100% of the portfolio is in this holding."
+      },
+      {
+       "factor": "currency",
+       "level": "Low",
+       "rationale": "No foreign currency exposure."
+      }
+     ]
+    },
+    "mismatch": {
+     "verdict": "Match",
+     "reasons": [
+      "Counted High factors: none (H = 0).",
+      "A Conservative appetite with H = 0 gives Match. All counted factors are Low or Medium.",
+      "Concentration is High but is shown for information only, because a single holding is always 100% of the portfolio."
+     ]
+    },
+    "verdict": "Match",
+    "warnings": []
+   }
+  ],
+  "warnings": [],
+  "calls": [
+   {
+    "step": "P2",
+    "instrument_id": "DEBT_AA_01",
+    "prompt_id": "instrument_profiler",
+    "version": "1.0.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 2.4,
+    "tokens_in": 1706,
+    "tokens_out": 354,
+    "truncated": false,
+    "raw": "\n\n{\"asset_class\": \"debt\", \"description\": \"A debt fund investing primarily in AA-rated corporate bonds.\", \"lock_in_years\": 0, \"credit_quality\": \"AA\", \"duration\": \"medium\", \"currency_exposure\": \"none\", \"data_conflict\": false, \"conflict_note\": null}"
+   },
+   {
+    "step": "P3",
+    "instrument_id": "DEBT_AA_01",
+    "prompt_id": "risk_factor_classifier",
+    "version": "1.1.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 7.5,
+    "tokens_in": 2560,
+    "tokens_out": 890,
+    "truncated": false,
+    "raw": "\n\n{\"factors\": [{\"factor\": \"market\", \"level\": \"Low\", \"rationale\": \"Debt funds are not exposed to equity market swings.\"}, {\"factor\": \"credit\", \"level\": \"Medium\", \"rationale\": \"AA-rated bonds have moderate default risk.\"}, {\"factor\": \"liquidity\", \"level\": \"Low\", \"rationale\": \"No lock-in allows immediate redemptions.\"}, {\"factor\": \"interest_rate\", \"level\": \"Medium\", \"rationale\": \"Medium-duration bonds react to rate changes.\"}, {\"factor\": \"concentration\", \"level\": \"High\", \"rationale\": \"100% of the portfolio is in this holding.\"}, {\"factor\": \"currency\", \"level\": \"Low\", \"rationale\": \"No foreign currency exposure.\"}]}"
+   },
+   {
+    "step": "P4",
+    "instrument_id": "DEBT_AA_01",
+    "prompt_id": "profile_mismatch_validator",
+    "version": "1.2.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 6.4,
+    "tokens_in": 2422,
+    "tokens_out": 469,
+    "truncated": false,
+    "raw": "\n\n{\"reasons\": [\"Counted High factors: none (H = 0).\", \"A Conservative appetite with H = 0 gives Match. All counted factors are Low or Medium.\", \"Concentration is High but is shown for information only, because a single holding is always 100% of the portfolio.\"], \"verdict\": \"Match\"}"
+   },
+   {
+    "step": "P5",
+    "instrument_id": null,
+    "prompt_id": "portfolio_risk_summary",
+    "version": "1.0.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 4.7,
+    "tokens_in": 1443,
+    "tokens_out": 383,
+    "truncated": false,
+    "raw": "\n\n{\"master_summary\": \"The overall result is Match for your Conservative appetite. The portfolio has no counted High risk factors, though concentration is shown for information as it represents 100% of holdings. This is information, not investment advice.\", \"holding_summaries\": [{\"instrument_id\": \"DEBT_AA_01\", \"verdict\": \"Match\", \"summary\": \"Kestrel AA Corporate Bond Fund has no counted High risk factors, fitting a Conservative appetite. Concentration is noted as High for information only, as it makes up all of the portfolio.\"}]}"
+   }
+  ],
+  "model": "deepseek-r1",
+  "prompt_versions": {
+   "instrument_profiler": "1.0.0",
+   "risk_factor_classifier": "1.1.0",
+   "profile_mismatch_validator": "1.2.0",
+   "portfolio_risk_summary": "1.0.0"
+  }
+ },
+ "error": null,
+ "seconds": 20.9
+}
