@@ -156,7 +156,9 @@ def run_eval(client: LLM, pinned: dict[str, str], cases: list[metrics.Case], out
     write_outputs(out_dir, m, scored, {
         "model": model, "prompt_versions": used, "pinned": pinned, "cases": [c.id for c in cases],
         "started": started.isoformat(timespec="seconds"), "wall_seconds": wall, "hardware": hardware(),
-        "note": "Local Ollama, so no API cost. Latency is from this machine only."})
+        "note": ("LLM gateway: latency includes the network and server load, not this machine."
+                 if getattr(client, "url", "").endswith("/v1/chat/completions")
+                 else "Local Ollama, so no API cost. Latency is from this machine only.")})
     return m
 
 
@@ -201,11 +203,18 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         cases = [c for c in cases if c.id in set(args.cases)]
 
-    from models.client import OllamaClient
+    from models.client import ModelError, OllamaClient
+    from models.gateway import GatewayClient, gateway_models
     try:
-        client = OllamaClient(args.model)
+        if args.model in gateway_models():   # models/gateway.yaml: served by the LLM gateway
+            client = GatewayClient(args.model)
+        else:
+            client = OllamaClient(args.model)
     except KeyError:
-        print(f"error: model {args.model!r} is not in models/config.yaml")
+        print(f"error: model {args.model!r} is not in models/config.yaml or models/gateway.yaml")
+        return 2
+    except ModelError as exc:
+        print(f"error: {exc}")
         return 2
 
     name = args.name or f"{args.model}_{datetime.now():%Y%m%d_%H%M%S}"

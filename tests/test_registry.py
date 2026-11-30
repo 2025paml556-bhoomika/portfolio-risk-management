@@ -37,9 +37,9 @@ def reg():
 def test_five_prompts_and_two_versions_for_classifier_and_validator(reg):
     assert reg.ids() == sorted(IDS)
     two = ("risk_factor_classifier", "profile_mismatch_validator")
-    assert len(reg.list()) == 7
+    assert len(reg.list()) == 9
     for pid in IDS:
-        assert reg.versions(pid) == (["1.0.0", "1.1.0"] if pid in two else ["1.0.0"])
+        assert reg.versions(pid) == (["1.0.0", "1.1.0", "1.2.0"] if pid in two else ["1.0.0"])
 
 
 def test_list_is_sorted_and_describes_each(reg):
@@ -62,8 +62,8 @@ def test_get_exact_version(reg):
 
 
 def test_get_without_version_is_latest(reg):
-    assert reg.get("risk_factor_classifier").version == "1.1.0"
-    assert reg.latest("risk_factor_classifier") == "1.1.0"
+    assert reg.get("risk_factor_classifier").version == "1.2.0"
+    assert reg.latest("risk_factor_classifier") == "1.2.0"
 
 
 def test_unknown_id(reg):
@@ -159,6 +159,43 @@ def test_render_list_variable_in_summary(reg):
 def test_classifier_versions_take_the_same_variables(reg):
     a, b = (reg.get("risk_factor_classifier", v).spec for v in ("1.0.0", "1.1.0"))
     assert a.variables == b.variables and a.output_schema == b.output_schema
+
+
+def test_v120_classifier_adds_the_one_year_boundary_example(reg):
+    v1, v2 = (reg.get("risk_factor_classifier", v).spec for v in ("1.1.0", "1.2.0"))
+    assert v1.variables == v2.variables and v1.output_schema == v2.output_schema
+    assert len(v2.few_shots) == len(v1.few_shots) + 2  # the 1-year lock-in example and the 25.5% weight example
+    boundary = [s for s in v2.few_shots if s.vars["profile"]["lock_in_years"] == 1]
+    assert len(boundary) == 1
+    levels = {f["factor"]: f["level"] for f in boundary[0].output["factors"]}
+    assert levels["liquidity"] == "Medium"
+    assert "NOT above 1" in v2.system or "not above 1" in v2.system
+    # the boundary example is invented: it must not be a golden-set instrument
+    assert "FD_01" not in str(boundary[0].vars) and "Banyan" not in str(boundary[0].vars)
+
+
+def test_v120_validator_counts_before_it_decides(reg):
+    v1, v2 = (reg.get("profile_mismatch_validator", v).spec for v in ("1.1.0", "1.2.0"))
+    assert v1.variables == v2.variables and v1.output_schema == v2.output_schema
+    assert len(v2.few_shots) > len(v1.few_shots)
+    for shot in v2.few_shots:
+        keys = list(shot.output)
+        assert keys == ["reasons", "verdict"], shot.note          # reasons first, so the count is written first
+        first = shot.output["reasons"][0]
+        assert first.startswith("Counted High factors:") and "(H = " in first, shot.note
+        # the count named in the first reason must be the real count
+        v = shot.vars
+        n_high = sum(lv == "High" for lv in v["counted_levels"].values())
+        assert f"(H = {n_high})" in first, shot.note
+        named = first.split(":", 1)[1].split("(")[0].strip(" .")
+        assert (0 if named == "none" else len([x for x in named.split(",") if x.strip()])) == n_high, shot.note
+
+
+def test_v120_validator_covers_each_appetite_threshold(reg):
+    seen = {(s.vars["appetite"], sum(lv == "High" for lv in s.vars["counted_levels"].values()))
+            for s in reg.get("profile_mismatch_validator", "1.2.0").spec.few_shots}
+    assert {("Moderate", 1), ("Moderate", 2), ("Aggressive", 2), ("Aggressive", 3), ("Conservative", 0),
+            ("Conservative", 1)} <= seen
 
 
 def test_v110_adds_concentration_rule_and_adversarial_shots(reg):
@@ -266,10 +303,25 @@ def test_classifier_few_shots_agree_with_python_computed_levels():
     """Concentration and liquidity in the classifier examples must match the Python rubric."""
     from schemas.rules import concentration_level, liquidity_level
     reg = load()
-    for version in ("1.0.0", "1.1.0"):
+    for version in ("1.0.0", "1.1.0", "1.2.0"):
         for shot in reg.get("risk_factor_classifier", version).spec.few_shots:
             levels = {f["factor"]: f["level"] for f in shot.output["factors"]}
             assert levels["concentration"] == concentration_level(shot.vars["weight_pct"]).value, shot.note
             lock = shot.vars["profile"]["lock_in_years"]
             if lock is not None:
                 assert levels["liquidity"] == liquidity_level(lock).value, shot.note
+
+
+def test_v120_classifier_has_a_concentration_boundary_example(reg):
+    v2 = reg.get("risk_factor_classifier", "1.2.0").spec
+    just_above = [s for s in v2.few_shots if 25 < s.vars["weight_pct"] < 26]
+    assert len(just_above) == 1
+    levels = {f["factor"]: f["level"] for f in just_above[0].output["factors"]}
+    assert levels["concentration"] == "High"
+    # invented weight: golden-set weights are 25.05, 25.00, 24.95 and round numbers, never 25.5
+    assert just_above[0].vars["weight_pct"] == 25.5
+    # every concentration rationale in the examples must state the number and the test
+    for shot in v2.few_shots:
+        r = next(f["rationale"] for f in shot.output["factors"] if f["factor"] == "concentration")
+        assert " so concentration is " in r, r
+

@@ -126,7 +126,8 @@ def test_json_mode_is_sent_by_default_and_can_be_switched_off(registry):
 
 def test_latest_classifier_version_is_used_unless_pinned(registry):
     result, _ = run(happy("EQ_LC_01"), registry)
-    assert result.prompt_versions["risk_factor_classifier"] == "1.1.0"
+    assert result.prompt_versions["risk_factor_classifier"] == "1.2.0"
+    assert result.prompt_versions["profile_mismatch_validator"] == "1.2.0"
     result, _ = run(happy("EQ_LC_01"), registry, versions={"risk_factor_classifier": "1.0.0"})
     assert result.prompt_versions["risk_factor_classifier"] == "1.0.0"
 

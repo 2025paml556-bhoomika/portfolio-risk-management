@@ -219,7 +219,7 @@ def test_resolve_versions_rejects_typos(registry):
 
 def test_versions_in_use_fills_in_latest(registry):
     used = evaluate.versions_in_use(registry, {"risk_factor_classifier": "1.0.0"})
-    assert used["risk_factor_classifier"] == "1.0.0" and used["profile_mismatch_validator"] == "1.1.0"
+    assert used["risk_factor_classifier"] == "1.0.0" and used["profile_mismatch_validator"] == "1.2.0"
 
 
 # ---- the full run: files and cache -----------------------------------------------------------
@@ -238,7 +238,7 @@ def test_run_eval_writes_all_outputs_and_uses_the_cache(cases, results_dir):
         assert (out / name).is_file(), name
     assert m["p4"]["accuracy"]["rate"] == 1.0 and len(stub.calls) == 5
     run = json.loads((out / "run.json").read_text())
-    assert run["model"] == "qwen3-4b" and run["prompt_versions"]["risk_factor_classifier"] == "1.1.0"
+    assert run["model"] == "qwen3-4b" and run["prompt_versions"]["risk_factor_classifier"] == "1.2.0"
     assert "chip" in run["hardware"]
     assert json.loads((out / "cases" / "N01.json").read_text())["result"]["calls"][0]["raw"]
 

@@ -15,3 +15,8 @@ logs/
 
 # Raw model output cache (regenerable)
 .cache/
+
+# macOS / editor / regenerable
+.DS_Store
+.vscode/
+results/cache/

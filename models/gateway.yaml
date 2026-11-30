@@ -1,0 +1,38 @@
+# Models served by the LLM gateway (OpenAI-compatible /v1/chat/completions). Kept apart from config.yaml on
+# purpose: eval/evaluate.py hashes config.yaml into its cache key, so editing it would throw away the cached
+# qwen3-4b results.
+#
+# Endpoint and key come from .env:  LLM_GW_URL (default below)  and  LLM_GW_KEY (required).
+
+gateway:
+  base_url: http://192.168.1.2:8000
+  timeout_s: 300
+  retries: 2              # extra tries on HTTP 429/5xx and network errors
+
+defaults:
+  temperature: 0
+  seed: 42
+
+models:
+  # OpenAI open-weight model. This is the Reference's gpt-oss-20b, served as-is (not a substitute).
+  gpt-oss-20b:
+    gateway_id: bedrock/openai.gpt-oss-20b-1:0
+    reference_model: gpt-oss-20b
+    send_temperature: true
+    # Reasoning models spend max_tokens on reasoning before the answer. The prompts ask for 300-700 tokens,
+    # which is enough for the JSON but not for reasoning + JSON, so this is a floor.
+    min_max_tokens: 4096
+
+  # Qwen3 32B. The Reference asked for Qwen3-14B, so this is the same family at a larger size.
+  qwen3-32b:
+    gateway_id: bedrock/qwen.qwen3-32b-v1:0
+    reference_model: Qwen3-14B
+    send_temperature: true
+    min_max_tokens: 4096
+
+  # DeepSeek R1 (full model). The Reference asked for DeepSeek-R1-Distill-Qwen-14B.
+  deepseek-r1:
+    gateway_id: bedrock/us.deepseek.r1-v1:0
+    reference_model: DeepSeek-R1-Distill-Qwen-14B
+    send_temperature: true
+    min_max_tokens: 4096
