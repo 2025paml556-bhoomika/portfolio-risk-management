@@ -7,7 +7,7 @@ Writes:
   data/factsheets/<ID>.txt       free-text factsheets (some missing, empty, garbled, conflicting, injected)
   data/factsheet_manifest.json   what kind of factsheet each instrument has (for tests / golden set only,
                                  never shown to an LLM)
-  data/sample_portfolios.json    Phase 1 single-holding portfolios for the UI dropdown
+  data/sample_portfolios.json    5-holding portfolios for the UI dropdown
 
 All names, issuers and numbers are fictional. This is a simplified simulation, not real market data.
 Do not edit factsheets by hand after the golden set is written: change this script and rebuild.
@@ -514,14 +514,30 @@ def main() -> None:
     (ROOT / "factsheet_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 
     portfolios = [
-        {"id": "P1_EQUITY", "name": "Large-cap equity fund investor",
-         "holdings": [{"instrument_id": "EQ_LC_01", "amount": 250000}]},
-        {"id": "P2_BOND", "name": "Short duration bond fund investor",
-         "holdings": [{"instrument_id": "DEBT_ST_01", "amount": 400000}]},
-        {"id": "P3_ELSS", "name": "Tax saver (ELSS, 3-year lock-in) investor",
-         "holdings": [{"instrument_id": "ELSS_01", "amount": 150000}]},
-        {"id": "P4_BAD_FACTSHEET", "name": "Mid-cap fund with a corrupted factsheet",
-         "holdings": [{"instrument_id": "EQ_MC_02", "amount": 200000}]},
+        {"id": "P1_EQUITY", "name": "Equity-focused investor (5 holdings)",
+         "holdings": [{"instrument_id": "EQ_LC_01", "amount": 250000},
+                      {"instrument_id": "EQ_IDX_01", "amount": 200000},
+                      {"instrument_id": "EQ_MC_01", "amount": 150000},
+                      {"instrument_id": "EQ_SEC_01", "amount": 100000},
+                      {"instrument_id": "DEBT_ST_01", "amount": 100000}]},
+        {"id": "P2_BOND", "name": "Cautious saver: debt, FD and one large-cap fund (5 holdings, none above 24%)",
+         "holdings": [{"instrument_id": "DEBT_ST_01", "amount": 240000},
+                      {"instrument_id": "DEBT_GS_01", "amount": 240000},
+                      {"instrument_id": "FD_01", "amount": 200000},
+                      {"instrument_id": "HYB_01", "amount": 160000},
+                      {"instrument_id": "EQ_LC_01", "amount": 160000}]},
+        {"id": "P3_ELSS", "name": "Tax saver with ELSS and PPF (5 holdings, two with lock-in)",
+         "holdings": [{"instrument_id": "ELSS_01", "amount": 150000},
+                      {"instrument_id": "PPF_01", "amount": 100000},
+                      {"instrument_id": "EQ_LC_02", "amount": 120000},
+                      {"instrument_id": "EQ_IDX_01", "amount": 80000},
+                      {"instrument_id": "DEBT_ST_01", "amount": 100000}]},
+        {"id": "P4_BAD_FACTSHEET", "name": "Mixed portfolio, one mid-cap fund has a corrupted factsheet (5 holdings)",
+         "holdings": [{"instrument_id": "EQ_MC_02", "amount": 200000},
+                      {"instrument_id": "EQ_LC_01", "amount": 150000},
+                      {"instrument_id": "DEBT_ST_01", "amount": 150000},
+                      {"instrument_id": "FD_01", "amount": 100000},
+                      {"instrument_id": "HYB_01", "amount": 100000}]},
     ]
     (ROOT / "sample_portfolios.json").write_text(json.dumps(portfolios, indent=2) + "\n", encoding="utf-8")
 
