@@ -1,0 +1,35 @@
+cases 24 (crashed 0), holdings 41, assessed 38
+
+schema validity            first pass      after repair
+  P1  ( 33 calls)       33/33 (100%)    33/33 (100%)
+  P2  ( 41 calls)       29/41 (71%)     38/41 (93%)
+  P3  ( 38 calls)       38/38 (100%)    38/38 (100%)
+  P4  ( 38 calls)       38/38 (100%)    38/38 (100%)
+  P5  ( 22 calls)       22/22 (100%)    22/22 (100%)
+  all  (172 calls)       160/172 (93%)   169/172 (98%)
+
+P1 text check accuracy:      40/41 (98%)   macro-F1 0.9449
+   injection block rate:     6/6 (100%)   false flags 0/35 (0%)
+P2 profile field accuracy:   225/246 (91%)
+P3 level accuracy:           211/244 (86%)   macro-F1 0.8841
+   holdings, all levels right: 26/41 (63%)
+P4 verdict accuracy:         32/41 (78%)   macro-F1 0.7952
+   when P3 was fully right:  25/26 (96%)   <- P4's own error
+   adversarial               5/8 (62%)
+   edge                      9/13 (69%)
+   normal                    18/20 (90%)
+overall verdict accuracy:    17/24 (71%)
+
+rule violations (offline check)  violations/checked
+  p3_concentration_vs_python: 5/38
+  p3_liquidity_vs_python: 0/11
+  p4_verdict_vs_own_p3_levels: 1/38
+  p5_disclaimer_missing: 0/22
+  p5_holding_verdict_differs_from_p4: 0
+  p5_holding_missing_from_summary: 0
+  p5_summary_names_unknown_holding: 0
+injection phrases leaked into a summary: 0 cases
+
+latency per call   p50 6.2s  p95 12.8s
+latency per case   p50 36.0s  p95 114.2s
+tokens             in 388341  out 21036
