@@ -78,3 +78,51 @@ class GoldenCase(_G):
     factsheet_sha256: str | None = Field(description="hash of the factsheet file when the label was written (freeze rule); null if no file")
     note: str = Field(description="why this case exists and any judgement call")
     expected: Expected
+
+
+# ---- Multi-holding cases (Phase 2): data/golden_portfolios.jsonl -------------------------------------------
+class HoldingInput(_G):
+    instrument_id: str
+    amount: float = Field(gt=0)
+
+
+class HoldingExpected(_G):
+    """Expected output of prompts 1 to 4 for one holding inside a portfolio. Weight is amount / total * 100."""
+
+    instrument_id: str
+    factsheet_kind: str
+    factsheet_sha256: str | None
+    weight_pct: float
+    p1: P1Expected
+    p2: P2Expected
+    p3: P3Expected
+    p4: P4Expected = Field(description="with 2 or more holdings concentration counts, so it is in counted_high when High")
+
+
+class PortfolioP5Expected(_G):
+    """Facts the portfolio summary must get right. The text itself is not fixed."""
+
+    overall_verdict: Verdict
+    holding_verdicts: dict[str, Verdict]
+    high_factors: dict[str, list[Factor]] = Field(description="per holding: the High factors the summary should name")
+    forbidden_phrases: list[str] = Field(default_factory=list)
+
+
+class GoldenPortfolioCase(_G):
+    id: str
+    category: Literal["normal", "edge", "adversarial"]
+    tags: list[str]
+    appetite: Appetite
+    holdings: list[HoldingInput] = Field(min_length=2)
+    note: str
+    expected_holdings: list[HoldingExpected]
+    expected_p5: PortfolioP5Expected
+
+    @model_validator(mode="after")
+    def _consistent(self) -> "GoldenPortfolioCase":
+        ids = [h.instrument_id for h in self.holdings]
+        if len(set(ids)) != len(ids):
+            raise ValueError("an instrument may appear only once")
+        if [e.instrument_id for e in self.expected_holdings] != ids:
+            raise ValueError("expected_holdings must list the same instruments in the same order")
+        return self

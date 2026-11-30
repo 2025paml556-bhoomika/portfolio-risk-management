@@ -128,7 +128,7 @@ report.pdf  (8 pages at most)
 - *Done when:* a test call works on each model.
 
 **Day 2: Schemas and data**
-- [ ] Pydantic v2 schemas for all 5 prompts, with Enum, nested models, field limits and the 4 rules. Prompt 5 output: `master_summary` plus `holding_summaries[]` (`instrument_id`, `verdict`, `summary`).
+- [x] Pydantic v2 schemas for all 5 prompts, with Enum, nested models and field length limits. Business-rule validators were removed on purpose: only input and schema checks remain (`design.md` section 7, `PARKED_RISKS.md`). Prompt 5 output: `master_summary` plus `holding_summaries[]` (`instrument_id`, `verdict`, `summary`).
 - [ ] `instrument_master.json` and factsheets: 10 clean short, 5 clean long, a few missing or gibberish, 3 conflicting, 4 injection.
 - [ ] `DATA_STATEMENT.md` and unit tests (good samples pass, bad ones fail, each rule fires).
 - *Done when:* all samples validate or fail as expected.
@@ -140,17 +140,20 @@ report.pdf  (8 pages at most)
 - *Done when:* at least 4,000 tokens in total, with real content and not padding.
 
 **Day 4: Pipeline, golden set and UI**
-- [ ] **Phase 1:** `pipeline.py` for a one-holding portfolio: Python enrichment, prompts 1–5, validation, one repair retry. Log first-pass and after-repair validity separately. Strip `<think>` tags. Handle `None` factsheets. Set `MAX_HOLDINGS = 1`.
+- [x] **Phase 1:** `pipeline.py` for a one-holding portfolio: Python enrichment, prompts 1–5, validation, one repair retry. Log first-pass and after-repair validity separately. Strip `<think>` tags. Handle `None` factsheets. Set `MAX_HOLDINGS = 1`.
 - [x] **Phase 1:** `golden_set.jsonl` with about 18 single-holding cases (normal, edge and adversarial), each with the expected output for each prompt. For prompt 5, store expected facts, not fixed text.
 - [x] `GROUND_TRUTH.md`, single-holding `sample_portfolios.json`, and the FastAPI page.
 - [x] API tests with a stubbed LLM: a bad request returns 422 with no LLM call, and a good request returns a result.
-- [ ] **Phase 2 (once the above works):** raise `MAX_HOLDINGS`, run holdings concurrently with `asyncio`, add the overall verdict rules for many holdings, add the mixed sample portfolios, and add about 6 multi-holding golden cases to reach 24.
+- [x] **Phase 2:** `MAX_HOLDINGS` raised to 6, overall verdict for many holdings (worst holding verdict, decided in `design.md` section 6), and the mixed sample portfolios (4 portfolios of 5 holdings).
+- [x] **Phase 2:** 6 multi-holding golden cases in `data/golden_portfolios.jsonl` (24 cases in total with the 18 single-holding ones), with `tests/test_golden_portfolios.py`.
+- [ ] **Phase 2 (not started, by decision):** run holdings concurrently. Holdings run one after another for now.
 - *Done when:* Phase 1: you can pick an appetite, click Assess and see a result card for one holding. Phase 2: the same works for a multi-holding portfolio.
 
 **Day 5: Evaluation harness**
-- [ ] `evaluate.py` and `metrics.py`, run with one command: `uv run python eval/evaluate.py --model ... --prompt-version ...`.
-- [ ] Metrics: schema validity (first pass and after repair), accuracy and macro-F1, rule violations, injection-block rate, p50 and p95 latency, tokens. Ollama has no API cost, so report latency and tokens instead, and note the hardware.
-- [ ] A cache for raw outputs, and per-case logs.
+- [x] `evaluate.py` and `metrics.py`, run with one command: `uv run python eval/evaluate.py --model ... --prompt-version ...`. (`--prompt-version 1.0.0` pins every prompt that has that version, `--prompt-version risk_factor_classifier=1.0.0` pins one. `--cases N01 P02` runs a subset.)
+- [x] Metrics: schema validity (first pass and after repair), accuracy and macro-F1, rule violations, injection-block rate, p50 and p95 latency, tokens. Ollama has no API cost, so report latency and tokens instead, and note the hardware. Rule violations are checked offline against `schemas.rules`, never enforced at run time.
+- [x] A cache for raw outputs (`results/cache/`, keyed by model, prompt files, model config and request), and per-case logs (`results/<run>/cases/<id>.json`). Outputs: `metrics.json`, `metrics.csv`, `holdings.csv`, `summary.txt`, `run.json`. Tests: `tests/test_eval_metrics.py`.
+- Baseline (qwen3-4b, latest prompts, one run): P4 verdict 22/41, P3 levels 206/244, overall 13/24, first-pass validity 92%, after repair 98%, 0 leaks.
 - [ ] `judge.py` for summaries. Score the master and the per-holding parts on accuracy, coherence and alignment. Hand-score at least 5 cases and check agreement.
 - *Done when:* one model runs the full golden set and writes a CSV.
 

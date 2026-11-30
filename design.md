@@ -62,13 +62,15 @@ Per holding (prompt 4 output), by appetite and the holding's factor levels. Conf
 | Moderate | no High factor | exactly one High | two or more High |
 | Aggressive | fewer than 3 High | 3 or more High | (not used) |
 
-**Single-holding rule (Phase 1).** One holding is always 100% of the portfolio, so its concentration factor is always High. Counting it would make `Match` impossible for Conservative and Moderate, and the golden set would have no Match class for those appetites. So when the portfolio has one holding, **concentration is reported but not counted** toward the verdict. With two or more holdings it counts. This is `verdict_levels(levels, n_holdings)` in `schemas/rules.py`. The same set of levels is used in three places: the P4 prompt input, the RULE1 check (`RuleContext.factor_levels`) and the golden-set labels. RULE3 is unchanged, so the concentration factor must still be present when the weight is above 25%.
+**Single-holding rule.** One holding is always 100% of the portfolio, so its concentration factor is always High. Counting it would make `Match` impossible for Conservative and Moderate, and the golden set would have no Match class for those appetites. So when the portfolio has one holding, **concentration is reported but not counted** toward the verdict. With two or more holdings it counts. This is `verdict_levels(levels, n_holdings)` in `schemas/rules.py`. The same set of levels is used for the P4 prompt input and for the golden-set labels.
 
 Other design choices: Conservative has no Caution (a single High is a Mismatch), Aggressive has no Mismatch (it tops out at Caution), and the thresholds of 0, 1 and 3 High factors are a simplification chosen to be easy to explain.
 
-Overall portfolio verdict (Python):
-- Phase 1: equals the one holding's verdict.
-- Phase 2: the worst holding verdict (`Mismatch` > `Caution` > `Match`). For Moderate, the count of High factors across the whole portfolio is also checked. Define the exact rule before Phase 2 starts.
+Overall portfolio verdict (Python, `overall_verdict` in `schemas/rules.py`). **Decided and closed:**
+- One holding: that holding's verdict.
+- Two or more holdings: the **worst holding verdict** (`Mismatch` > `Caution` > `Match`).
+- High factors are **not added up across holdings**, for any appetite (including Moderate). Each holding is judged on its own factors against the appetite table above. Example: five Moderate holdings with one High each are all `Caution`, so the portfolio is `Caution`, not `Mismatch`. Golden case P03 checks this.
+- Why: the rule is simple to explain, it is what the code already does, and a portfolio-wide count would double-count a risk that the per-holding table already scores. A portfolio-wide count can be added later as a separate, reported-only figure.
 
 ## 7. Checks (no business rules)
 

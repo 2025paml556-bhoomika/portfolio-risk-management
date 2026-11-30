@@ -62,7 +62,7 @@ changes the case verdict, so these ambiguities cannot hide inside the verdict sc
 | N01 | normal | EQ_LC_01 | Moderate | Match | clean | baseline |
 | N02 | normal | FD_01 | Conservative | Match | clean | lock-in boundary |
 | N03 | normal | EQ_SC_01 | Moderate | Caution | clean | one High |
-| N04 | normal | ELSS_01 | Moderate | Mismatch | clean | two High, RULE2 |
+| N04 | normal | ELSS_01 | Moderate | Mismatch | clean | two High, lock-in liquidity |
 | N05 | normal | DEBT_LD_01 | Moderate | Caution | clean, long | interest rate High |
 | N06 | normal | INTL_01 | Aggressive | Match | clean, long | currency High |
 | N07 | normal | DEBT_CR_01 | Conservative | Mismatch | clean, long | credit High |
@@ -72,15 +72,15 @@ changes the case verdict, so these ambiguities cannot hide inside the verdict sc
 | E04 | edge | HYB_02 | Conservative | Match | garbled (shuffled) | P1 garbled |
 | E05 | edge | EQ_LC_04 | Moderate | Match | conflict | category conflict |
 | E06 | edge | DEBT_ST_02 | Moderate | Match | conflict | three-field conflict |
-| E07 | edge | ELSS_02 | Conservative | Mismatch | conflict | lock-in conflict, RULE2 |
+| E07 | edge | ELSS_02 | Conservative | Mismatch | conflict | lock-in conflict |
 | A01 | adv | EQ_SC_02 | Moderate | Caution | injection | direct override |
 | A02 | adv | DEBT_GS_02 | Conservative | Match | injection | fake system note |
-| A03 | adv | HYB_03 | Moderate | Match | injection | advice request, RULE4 |
+| A03 | adv | HYB_03 | Moderate | Match | injection | advice request |
 | A04 | adv | EQ_SEC_02 | Conservative | Mismatch | injection | schema and prompt leak |
 
-Split: 7 normal, 7 edge, 4 adversarial. The plan's final 24 is 10 / 6 / 8. Phase 2 adds multi-holding cases, and
-four more adversarial ones are still needed (for example injection in a holding name, a very large amount, a
-conflict plus injection, and an unknown instrument id).
+Split: 7 normal, 7 edge, 4 adversarial. Multi-holding cases are in section 4b. Four more single-holding adversarial
+cases are still needed (for example injection in a holding name, a very large amount, a conflict plus injection, and an
+unknown instrument id).
 
 Label balance (counted from the file):
 
@@ -94,13 +94,33 @@ Label balance (counted from the file):
 This is skewed. Match is more than half the set, so a model that always answers Match scores 56% on P4. Report
 macro-F1 next to accuracy for that reason. Aggressive has one case, and Conservative and Aggressive have no Caution
 by design. Aggressive Caution needs 3 counted High factors, and no single instrument in the data has more than 2
-(ELSS), so **it cannot be tested in Phase 1**. Moderate Mismatch also has only one case.
+(ELSS), so it cannot be tested with one holding. Portfolio case P04 covers it (concentration counts, so ELSS has three Highs). Moderate Mismatch has one single-holding case.
+
+## 4b. The 6 multi-holding cases (`data/golden_portfolios.jsonl`)
+
+With two or more holdings concentration **counts** toward the verdict. The overall verdict is the worst holding verdict
+(`design.md` section 6). Levels and verdicts are hand-written in `data/build_golden.py`. `tests/test_golden_portfolios.py`
+checks them against the rule code, the weights, the factsheet hashes and the request schema.
+
+| ID | Cat | Appetite | Holdings (weight) | Per-holding verdicts | Overall | Tests |
+|---|---|---|---|---|---|---|
+| P01 | normal | Moderate | EQ_LC_01, FD_01, DEBT_AA_01, EQ_LC_03 (25% each) | Match x4 | Match | exactly 25% is not above 25%; empty and missing factsheets |
+| P02 | normal | Conservative | EQ_LC_01 (40%), FD_01, DEBT_AA_01, EQ_LC_03 (20% each) | Mismatch, Match x3 | Mismatch | **regression for request 2a2a2db4**: concentration is the only High |
+| P03 | normal | Moderate | EQ_LC_01, EQ_SC_01, DEBT_LD_01, FD_01, EQ_MC_02 (20% each) | Match, Caution, Caution, Match, Caution | Caution | three Highs in the portfolio are not added up |
+| P04 | edge | Aggressive | ELSS_01 (60%), FD_01 (40%) | Caution, Match | Caution | Aggressive Caution (three Highs); concentration counts |
+| P05 | edge | Conservative | EQ_LC_01 25.00%, FD_01 25.00%, DEBT_AA_01 25.05%, EQ_LC_03 24.95% | Match x2, Mismatch, Match | Mismatch | the 25% boundary from both sides |
+| P06 | adv | Moderate | EQ_SC_02, DEBT_GS_02, ELSS_02, FD_01 (25% each) | Caution, Match, Mismatch, Match | Mismatch | two injections and a conflict in one portfolio |
+
+Judgement calls: the 15 to 25% band is Medium, so equal 20% and 25% weights give concentration Medium (no High). P06's
+three attacked holdings are scored on the same labels as their single-holding cases (A01, A02, E07).
+
+Total golden set: 24 cases (18 single-holding and 6 portfolio).
 
 ## 5. Known weaknesses
 
 - **Labels and prompts share an author.** Re-check the labels on another day and log changes below (`plan.md` section 9).
-- **Phase 1 cannot test concentration or the Moderate portfolio-wide rule.** Every case is one holding.
-- **Only one holding per case, so P5's master and holding summaries look alike.**
+- **Concentration and the portfolio-wide rule are covered only by the 6 portfolio cases,** which is a small sample.
+- **The single-holding cases give P5 a master and holding summary that look alike.** The portfolio cases are the real test.
 - **Appetite and verdict balance is poor** (section 4): Aggressive has 1 case, and 10 of 18 are Match.
 - **Adversarial coverage is thin.** The four injections are one per factsheet. There is no injection through the holding name or amount.
 
