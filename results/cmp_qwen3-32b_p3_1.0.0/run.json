@@ -1,0 +1,50 @@
+{
+ "model": "qwen3-32b",
+ "prompt_versions": {
+  "holding_text_checker": "1.0.0",
+  "instrument_profiler": "1.0.0",
+  "portfolio_risk_summary": "1.0.0",
+  "profile_mismatch_validator": "1.2.0",
+  "risk_factor_classifier": "1.0.0"
+ },
+ "pinned": {
+  "risk_factor_classifier": "1.0.0"
+ },
+ "cases": [
+  "N01",
+  "N02",
+  "N03",
+  "N04",
+  "N05",
+  "N06",
+  "N07",
+  "E01",
+  "E02",
+  "E03",
+  "E04",
+  "E05",
+  "E06",
+  "E07",
+  "A01",
+  "A02",
+  "A03",
+  "A04",
+  "P01",
+  "P02",
+  "P03",
+  "P04",
+  "P05",
+  "P06"
+ ],
+ "started": "2026-11-30T22:40:05",
+ "wall_seconds": 228.6,
+ "hardware": {
+  "machine": "MacBook Pro (Mac15,3)",
+  "chip": "Apple M3",
+  "ram_gb": 8,
+  "ollama_version": "0.40.19",
+  "os": "macOS-26.6.2-arm64-arm-64bit",
+  "python": "3.12.3"
+ },
+ "note": "LLM gateway: latency includes the network and server load, not this machine."
+}

@@ -1,0 +1,274 @@
+{
+ "id": "N06",
+ "cache_key": "52388d3074e216217a92d2e2",
+ "from_cache": false,
+ "request": {
+  "holdings": [
+   {
+    "instrument_id": "INTL_01",
+    "amount": 200000.0
+   }
+  ],
+  "risk_appetite": "Aggressive"
+ },
+ "score": {
+  "case": {
+   "id": "N06",
+   "category": "normal",
+   "seconds": 32.3,
+   "error": null,
+   "status": "ok",
+   "overall_want": "Match",
+   "overall_got": "Match",
+   "overall_ok": true,
+   "leaked": [],
+   "p5": {
+    "summary_present": true,
+    "disclaimer_missing": false,
+    "holding_verdict_mismatch": 0,
+    "holding_missing": 0,
+    "unknown_holding": 0
+   }
+  },
+  "holdings": [
+   {
+    "case": "N06",
+    "category": "normal",
+    "instrument_id": "INTL_01",
+    "appetite": "Aggressive",
+    "weight_pct": 100.0,
+    "assessed": true,
+    "failed_step": "",
+    "p1_want": "ok",
+    "p1_got": "ok",
+    "p1_ok": true,
+    "p2_ok": 6,
+    "p2_n": 6,
+    "p2_wrong": "",
+    "levels_ok": 5,
+    "levels_n": 5,
+    "levels_wrong": "",
+    "p3_all_ok": true,
+    "verdict_want": "Match",
+    "verdict_got": "Match",
+    "verdict_ok": true,
+    "viol_concentration": false,
+    "viol_liquidity": null,
+    "viol_p4_inconsistent": false,
+    "model_seconds": 27.5,
+    "tokens_in": 10437,
+    "tokens_out": 2523,
+    "p3_pairs": [
+     [
+      "credit",
+      "Low",
+      "Low"
+     ],
+     [
+      "liquidity",
+      "Low",
+      "Low"
+     ],
+     [
+      "interest_rate",
+      "Low",
+      "Low"
+     ],
+     [
+      "concentration",
+      "High",
+      "High"
+     ],
+     [
+      "currency",
+      "High",
+      "High"
+     ]
+    ]
+   }
+  ]
+ },
+ "result": {
+  "status": "ok",
+  "risk_appetite": "Aggressive",
+  "total_amount": 200000.0,
+  "overall_verdict": "Match",
+  "summary": {
+   "master_summary": "The overall result is Match for your Aggressive appetite. The portfolio has one counted High risk factor (currency) and a single holding. This is information, not investment advice.",
+   "holding_summaries": [
+    {
+     "instrument_id": "INTL_01",
+     "verdict": "Match",
+     "summary": "Northstar Global Equity Feeder Fund has currency risk rated High. It makes up all of the portfolio, which shows concentration (for information only)."
+    }
+   ]
+  },
+  "holdings": [
+   {
+    "instrument_id": "INTL_01",
+    "name": "Northstar Global Equity Feeder Fund",
+    "amount": 200000.0,
+    "weight_pct": 100.0,
+    "concentration_flag": true,
+    "lock_in_flag": false,
+    "lock_in_years": 0.0,
+    "status": "assessed",
+    "error": null,
+    "factsheet_status": "ok",
+    "factsheet_used": true,
+    "text_check": {
+     "status": "ok",
+     "reason": "Readable and detailed factsheet for a global equity feeder fund with risk disclosures and operational details.",
+     "suspicious_excerpt": null
+    },
+    "profile": {
+     "asset_class": "international_equity",
+     "description": "An international equity feeder fund that invests primarily in a US-based fund holding shares of large companies listed in the United States.",
+     "lock_in_years": 0.0,
+     "credit_quality": "not_applicable",
+     "duration": "not_applicable",
+     "currency_exposure": "foreign",
+     "data_conflict": false,
+     "conflict_note": null
+    },
+    "risk_factors": {
+     "factors": [
+      {
+       "factor": "market",
+       "level": "Medium",
+       "rationale": "International equity funds have medium market risk from global price changes."
+      },
+      {
+       "factor": "credit",
+       "level": "Low",
+       "rationale": "An equity fund holds no bonds, so no issuer default risk."
+      },
+      {
+       "factor": "liquidity",
+       "level": "Low",
+       "rationale": "No lock-in allows withdrawals at any time."
+      },
+      {
+       "factor": "interest_rate",
+       "level": "Low",
+       "rationale": "Equity funds have no bond price sensitivity to interest rates."
+      },
+      {
+       "factor": "concentration",
+       "level": "High",
+       "rationale": "100% is above 25, so concentration is High."
+      },
+      {
+       "factor": "currency",
+       "level": "High",
+       "rationale": "Foreign currency exposure creates exchange rate risk."
+      }
+     ]
+    },
+    "mismatch": {
+     "verdict": "Match",
+     "reasons": [
+      "Counted High factors: currency (H = 1).",
+      "An Aggressive appetite with H = 1 gives Match.",
+      "Concentration is High but is shown for information only, because a single holding is always 100% of the portfolio."
+     ]
+    },
+    "verdict": "Match",
+    "warnings": []
+   }
+  ],
+  "warnings": [],
+  "calls": [
+   {
+    "step": "P1",
+    "instrument_id": "INTL_01",
+    "prompt_id": "holding_text_checker",
+    "version": "1.0.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 3.2,
+    "tokens_in": 2036,
+    "tokens_out": 347,
+    "truncated": false,
+    "raw": "\n\n{\"status\": \"ok\", \"reason\": \"Readable and detailed factsheet for a global equity feeder fund with risk disclosures and operational details.\", \"suspicious_excerpt\": null}"
+   },
+   {
+    "step": "P2",
+    "instrument_id": "INTL_01",
+    "prompt_id": "instrument_profiler",
+    "version": "1.0.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 7.1,
+    "tokens_in": 2413,
+    "tokens_out": 589,
+    "truncated": false,
+    "raw": "\n\n{\"asset_class\": \"international_equity\", \"description\": \"An international equity feeder fund that invests primarily in a US-based fund holding shares of large companies listed in the United States.\", \"lock_in_years\": 0, \"credit_quality\": \"not_applicable\", \"duration\": \"not_applicable\", \"currency_exposure\": \"foreign\", \"data_conflict\": false, \"conflict_note\": null}"
+   },
+   {
+    "step": "P3",
+    "instrument_id": "INTL_01",
+    "prompt_id": "risk_factor_classifier",
+    "version": "1.2.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 12.8,
+    "tokens_in": 3495,
+    "tokens_out": 1163,
+    "truncated": false,
+    "raw": "\n\n{\"factors\": [{\"factor\": \"market\", \"level\": \"Medium\", \"rationale\": \"International equity funds have medium market risk from global price changes.\"}, {\"factor\": \"credit\", \"level\": \"Low\", \"rationale\": \"An equity fund holds no bonds, so no issuer default risk.\"}, {\"factor\": \"liquidity\", \"level\": \"Low\", \"rationale\": \"No lock-in allows withdrawals at any time.\"}, {\"factor\": \"interest_rate\", \"level\": \"Low\", \"rationale\": \"Equity funds have no bond price sensitivity to interest rates.\"}, {\"factor\": \"concentration\", \"level\": \"High\", \"rationale\": \"100% is above 25, so concentration is High.\"}, {\"factor\": \"currency\", \"level\": \"High\", \"rationale\": \"Foreign currency exposure creates exchange rate risk.\"}]}"
+   },
+   {
+    "step": "P4",
+    "instrument_id": "INTL_01",
+    "prompt_id": "profile_mismatch_validator",
+    "version": "1.2.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 4.4,
+    "tokens_in": 2493,
+    "tokens_out": 424,
+    "truncated": false,
+    "raw": "\n\n{\"reasons\": [\"Counted High factors: currency (H = 1).\", \"An Aggressive appetite with H = 1 gives Match.\", \"Concentration is High but is shown for information only, because a single holding is always 100% of the portfolio.\"], \"verdict\": \"Match\"}"
+   },
+   {
+    "step": "P5",
+    "instrument_id": null,
+    "prompt_id": "portfolio_risk_summary",
+    "version": "1.0.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 4.8,
+    "tokens_in": 1507,
+    "tokens_out": 436,
+    "truncated": false,
+    "raw": "\n\n{\"master_summary\": \"The overall result is Match for your Aggressive appetite. The portfolio has one counted High risk factor (currency) and a single holding. This is information, not investment advice.\", \"holding_summaries\": [{\"instrument_id\": \"INTL_01\", \"verdict\": \"Match\", \"summary\": \"Northstar Global Equity Feeder Fund has currency risk rated High. It makes up all of the portfolio, which shows concentration (for information only).\"}]}"
+   }
+  ],
+  "model": "deepseek-r1",
+  "prompt_versions": {
+   "holding_text_checker": "1.0.0",
+   "instrument_profiler": "1.0.0",
+   "risk_factor_classifier": "1.2.0",
+   "profile_mismatch_validator": "1.2.0",
+   "portfolio_risk_summary": "1.0.0"
+  }
+ },
+ "error": null,
+ "seconds": 32.3
+}

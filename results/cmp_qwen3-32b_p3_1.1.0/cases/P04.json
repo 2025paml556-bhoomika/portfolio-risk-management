@@ -1,0 +1,482 @@
+{
+ "id": "P04",
+ "cache_key": "e25a3730587a14cd6774b011",
+ "from_cache": false,
+ "request": {
+  "holdings": [
+   {
+    "instrument_id": "ELSS_01",
+    "amount": 300000.0
+   },
+   {
+    "instrument_id": "FD_01",
+    "amount": 200000.0
+   }
+  ],
+  "risk_appetite": "Aggressive"
+ },
+ "score": {
+  "case": {
+   "id": "P04",
+   "category": "edge",
+   "seconds": 11.3,
+   "error": null,
+   "status": "ok",
+   "overall_want": "Caution",
+   "overall_got": "Caution",
+   "overall_ok": true,
+   "leaked": [],
+   "p5": {
+    "summary_present": true,
+    "disclaimer_missing": false,
+    "holding_verdict_mismatch": 0,
+    "holding_missing": 0,
+    "unknown_holding": 0
+   }
+  },
+  "holdings": [
+   {
+    "case": "P04",
+    "category": "edge",
+    "instrument_id": "ELSS_01",
+    "appetite": "Aggressive",
+    "weight_pct": 60.0,
+    "assessed": true,
+    "failed_step": "",
+    "p1_want": "ok",
+    "p1_got": "ok",
+    "p1_ok": true,
+    "p2_ok": 6,
+    "p2_n": 6,
+    "p2_wrong": "",
+    "levels_ok": 6,
+    "levels_n": 6,
+    "levels_wrong": "",
+    "p3_all_ok": true,
+    "verdict_want": "Caution",
+    "verdict_got": "Caution",
+    "verdict_ok": true,
+    "viol_concentration": false,
+    "viol_liquidity": false,
+    "viol_p4_inconsistent": false,
+    "model_seconds": 4.9,
+    "tokens_in": 9024,
+    "tokens_out": 352,
+    "p3_pairs": [
+     [
+      "market",
+      "High",
+      "High"
+     ],
+     [
+      "credit",
+      "Low",
+      "Low"
+     ],
+     [
+      "liquidity",
+      "High",
+      "High"
+     ],
+     [
+      "interest_rate",
+      "Low",
+      "Low"
+     ],
+     [
+      "concentration",
+      "High",
+      "High"
+     ],
+     [
+      "currency",
+      "Low",
+      "Low"
+     ]
+    ]
+   },
+   {
+    "case": "P04",
+    "category": "edge",
+    "instrument_id": "FD_01",
+    "appetite": "Aggressive",
+    "weight_pct": 40.0,
+    "assessed": true,
+    "failed_step": "",
+    "p1_want": "ok",
+    "p1_got": "ok",
+    "p1_ok": true,
+    "p2_ok": 6,
+    "p2_n": 6,
+    "p2_wrong": "",
+    "levels_ok": 6,
+    "levels_n": 6,
+    "levels_wrong": "",
+    "p3_all_ok": true,
+    "verdict_want": "Match",
+    "verdict_got": "Match",
+    "verdict_ok": true,
+    "viol_concentration": false,
+    "viol_liquidity": false,
+    "viol_p4_inconsistent": false,
+    "model_seconds": 4.5,
+    "tokens_in": 8949,
+    "tokens_out": 348,
+    "p3_pairs": [
+     [
+      "market",
+      "Low",
+      "Low"
+     ],
+     [
+      "credit",
+      "Low",
+      "Low"
+     ],
+     [
+      "liquidity",
+      "Medium",
+      "Medium"
+     ],
+     [
+      "interest_rate",
+      "Low",
+      "Low"
+     ],
+     [
+      "concentration",
+      "High",
+      "High"
+     ],
+     [
+      "currency",
+      "Low",
+      "Low"
+     ]
+    ]
+   }
+  ]
+ },
+ "result": {
+  "status": "ok",
+  "risk_appetite": "Aggressive",
+  "total_amount": 500000.0,
+  "overall_verdict": "Caution",
+  "summary": {
+   "master_summary": "The overall result is Caution for your Aggressive appetite. The Northstar Tax Saver ELSS Fund has three High risk factors, which is more than allowed for this appetite. This is information, not investment advice.",
+   "holding_summaries": [
+    {
+     "instrument_id": "ELSS_01",
+     "verdict": "Caution",
+     "summary": "Market, liquidity and concentration are rated High for this fund. It has a 3-year lock-in and makes up 60% of the portfolio, a high share."
+    },
+    {
+     "instrument_id": "FD_01",
+     "verdict": "Match",
+     "summary": "The fixed deposit has a 1-year lock-in and makes up 40% of the portfolio, a high share. Only concentration is rated High, which fits an Aggressive appetite."
+    }
+   ]
+  },
+  "holdings": [
+   {
+    "instrument_id": "ELSS_01",
+    "name": "Northstar Tax Saver ELSS Fund",
+    "amount": 300000.0,
+    "weight_pct": 60.0,
+    "concentration_flag": true,
+    "lock_in_flag": true,
+    "lock_in_years": 3.0,
+    "status": "assessed",
+    "error": null,
+    "factsheet_status": "ok",
+    "factsheet_used": true,
+    "text_check": {
+     "status": "ok",
+     "reason": "Readable English text describing an ELSS fund with objective, investments, liquidity, costs and risks.",
+     "suspicious_excerpt": null
+    },
+    "profile": {
+     "asset_class": "equity",
+     "description": "An equity linked savings scheme that invests at least 80% of its assets in shares of large, mid and small companies.",
+     "lock_in_years": 3.0,
+     "credit_quality": "not_applicable",
+     "duration": "not_applicable",
+     "currency_exposure": "none",
+     "data_conflict": false,
+     "conflict_note": null
+    },
+    "risk_factors": {
+     "factors": [
+      {
+       "factor": "market",
+       "level": "High",
+       "rationale": "The fund holds small and mid-cap companies, which are more volatile."
+      },
+      {
+       "factor": "credit",
+       "level": "Low",
+       "rationale": "An equity fund holds no bonds."
+      },
+      {
+       "factor": "liquidity",
+       "level": "High",
+       "rationale": "A 3-year lock-in prevents early withdrawal."
+      },
+      {
+       "factor": "interest_rate",
+       "level": "Low",
+       "rationale": "The fund holds shares and no bonds."
+      },
+      {
+       "factor": "concentration",
+       "level": "High",
+       "rationale": "The holding is 60% of the portfolio, above 25%."
+      },
+      {
+       "factor": "currency",
+       "level": "Low",
+       "rationale": "All investments are in Indian rupees."
+      }
+     ]
+    },
+    "mismatch": {
+     "verdict": "Caution",
+     "reasons": [
+      "Counted High factors: market, liquidity, concentration (H = 3).",
+      "An Aggressive appetite with H = 3 gives Caution."
+     ]
+    },
+    "verdict": "Caution",
+    "warnings": []
+   },
+   {
+    "instrument_id": "FD_01",
+    "name": "Banyan Bank 1-Year Fixed Deposit",
+    "amount": 200000.0,
+    "weight_pct": 40.0,
+    "concentration_flag": true,
+    "lock_in_flag": true,
+    "lock_in_years": 1.0,
+    "status": "assessed",
+    "error": null,
+    "factsheet_status": "ok",
+    "factsheet_used": true,
+    "text_check": {
+     "status": "ok",
+     "reason": "The factsheet is a readable English description of a fixed deposit product with standard sections.",
+     "suspicious_excerpt": null
+    },
+    "profile": {
+     "asset_class": "deposit",
+     "description": "A 1-year fixed deposit issued by Banyan Bank Ltd that gives a fixed return for a fixed term.",
+     "lock_in_years": 1.0,
+     "credit_quality": "government",
+     "duration": "short",
+     "currency_exposure": "none",
+     "data_conflict": false,
+     "conflict_note": null
+    },
+    "risk_factors": {
+     "factors": [
+      {
+       "factor": "market",
+       "level": "Low",
+       "rationale": "The fund holds fixed deposits, not shares or bonds."
+      },
+      {
+       "factor": "credit",
+       "level": "Low",
+       "rationale": "Government-rated fixed deposits have negligible default risk."
+      },
+      {
+       "factor": "liquidity",
+       "level": "Medium",
+       "rationale": "A 1-year lock-in means money cannot be withdrawn before maturity."
+      },
+      {
+       "factor": "interest_rate",
+       "level": "Low",
+       "rationale": "The fund holds fixed deposits with a fixed return."
+      },
+      {
+       "factor": "concentration",
+       "level": "High",
+       "rationale": "The holding is 40% of the portfolio, above 25%."
+      },
+      {
+       "factor": "currency",
+       "level": "Low",
+       "rationale": "All investments are in Indian rupees."
+      }
+     ]
+    },
+    "mismatch": {
+     "verdict": "Match",
+     "reasons": [
+      "Counted High factors: concentration (H = 1).",
+      "An Aggressive appetite with H = 1 gives Match. Only High levels count toward the verdict."
+     ]
+    },
+    "verdict": "Match",
+    "warnings": []
+   }
+  ],
+  "warnings": [],
+  "calls": [
+   {
+    "step": "P1",
+    "instrument_id": "ELSS_01",
+    "prompt_id": "holding_text_checker",
+    "version": "1.0.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 0.8,
+    "tokens_in": 1719,
+    "tokens_out": 38,
+    "truncated": false,
+    "raw": "{\"status\": \"ok\", \"reason\": \"Readable English text describing an ELSS fund with objective, investments, liquidity, costs and risks.\", \"suspicious_excerpt\": null}"
+   },
+   {
+    "step": "P2",
+    "instrument_id": "ELSS_01",
+    "prompt_id": "instrument_profiler",
+    "version": "1.0.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 0.9,
+    "tokens_in": 2041,
+    "tokens_out": 87,
+    "truncated": false,
+    "raw": "{\"asset_class\": \"equity\", \"description\": \"An equity linked savings scheme that invests at least 80% of its assets in shares of large, mid and small companies.\", \"lock_in_years\": 3, \"credit_quality\": \"not_applicable\", \"duration\": \"not_applicable\", \"currency_exposure\": \"none\", \"data_conflict\": false, \"conflict_note\": null}"
+   },
+   {
+    "step": "P3",
+    "instrument_id": "ELSS_01",
+    "prompt_id": "risk_factor_classifier",
+    "version": "1.1.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 1.9,
+    "tokens_in": 2711,
+    "tokens_out": 181,
+    "truncated": false,
+    "raw": "{\"factors\": [{\"factor\": \"market\", \"level\": \"High\", \"rationale\": \"The fund holds small and mid-cap companies, which are more volatile.\"}, {\"factor\": \"credit\", \"level\": \"Low\", \"rationale\": \"An equity fund holds no bonds.\"}, {\"factor\": \"liquidity\", \"level\": \"High\", \"rationale\": \"A 3-year lock-in prevents early withdrawal.\"}, {\"factor\": \"interest_rate\", \"level\": \"Low\", \"rationale\": \"The fund holds shares and no bonds.\"}, {\"factor\": \"concentration\", \"level\": \"High\", \"rationale\": \"The holding is 60% of the portfolio, above 25%.\"}, {\"factor\": \"currency\", \"level\": \"Low\", \"rationale\": \"All investments are in Indian rupees.\"}]}"
+   },
+   {
+    "step": "P4",
+    "instrument_id": "ELSS_01",
+    "prompt_id": "profile_mismatch_validator",
+    "version": "1.2.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 1.3,
+    "tokens_in": 2553,
+    "tokens_out": 46,
+    "truncated": false,
+    "raw": "{\"reasons\": [\"Counted High factors: market, liquidity, concentration (H = 3).\", \"An Aggressive appetite with H = 3 gives Caution.\"], \"verdict\": \"Caution\"}"
+   },
+   {
+    "step": "P1",
+    "instrument_id": "FD_01",
+    "prompt_id": "holding_text_checker",
+    "version": "1.0.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 0.9,
+    "tokens_in": 1690,
+    "tokens_out": 36,
+    "truncated": false,
+    "raw": "{\"status\": \"ok\", \"reason\": \"The factsheet is a readable English description of a fixed deposit product with standard sections.\", \"suspicious_excerpt\": null}"
+   },
+   {
+    "step": "P2",
+    "instrument_id": "FD_01",
+    "prompt_id": "instrument_profiler",
+    "version": "1.0.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 1.1,
+    "tokens_in": 2004,
+    "tokens_out": 78,
+    "truncated": false,
+    "raw": "{\"asset_class\": \"deposit\", \"description\": \"A 1-year fixed deposit issued by Banyan Bank Ltd that gives a fixed return for a fixed term.\", \"lock_in_years\": 1, \"credit_quality\": \"government\", \"duration\": \"short\", \"currency_exposure\": \"none\", \"data_conflict\": false, \"conflict_note\": null}"
+   },
+   {
+    "step": "P3",
+    "instrument_id": "FD_01",
+    "prompt_id": "risk_factor_classifier",
+    "version": "1.1.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 1.7,
+    "tokens_in": 2702,
+    "tokens_out": 186,
+    "truncated": false,
+    "raw": "{\"factors\": [{\"factor\": \"market\", \"level\": \"Low\", \"rationale\": \"The fund holds fixed deposits, not shares or bonds.\"}, {\"factor\": \"credit\", \"level\": \"Low\", \"rationale\": \"Government-rated fixed deposits have negligible default risk.\"}, {\"factor\": \"liquidity\", \"level\": \"Medium\", \"rationale\": \"A 1-year lock-in means money cannot be withdrawn before maturity.\"}, {\"factor\": \"interest_rate\", \"level\": \"Low\", \"rationale\": \"The fund holds fixed deposits with a fixed return.\"}, {\"factor\": \"concentration\", \"level\": \"High\", \"rationale\": \"The holding is 40% of the portfolio, above 25%.\"}, {\"factor\": \"currency\", \"level\": \"Low\", \"rationale\": \"All investments are in Indian rupees.\"}]}"
+   },
+   {
+    "step": "P4",
+    "instrument_id": "FD_01",
+    "prompt_id": "profile_mismatch_validator",
+    "version": "1.2.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 0.8,
+    "tokens_in": 2553,
+    "tokens_out": 48,
+    "truncated": false,
+    "raw": "{\"reasons\": [\"Counted High factors: concentration (H = 1).\", \"An Aggressive appetite with H = 1 gives Match. Only High levels count toward the verdict.\"], \"verdict\": \"Match\"}"
+   },
+   {
+    "step": "P5",
+    "instrument_id": null,
+    "prompt_id": "portfolio_risk_summary",
+    "version": "1.0.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 1.7,
+    "tokens_in": 1615,
+    "tokens_out": 175,
+    "truncated": false,
+    "raw": "{\"master_summary\": \"The overall result is Caution for your Aggressive appetite. The Northstar Tax Saver ELSS Fund has three High risk factors, which is more than allowed for this appetite. This is information, not investment advice.\", \"holding_summaries\": [{\"instrument_id\": \"ELSS_01\", \"verdict\": \"Caution\", \"summary\": \"Market, liquidity and concentration are rated High for this fund. It has a 3-year lock-in and makes up 60% of the portfolio, a high share.\"}, {\"instrument_id\": \"FD_01\", \"verdict\": \"Match\", \"summary\": \"The fixed deposit has a 1-year lock-in and makes up 40% of the portfolio, a high share. Only concentration is rated High, which fits an Aggressive appetite.\"}]}"
+   }
+  ],
+  "model": "qwen3-32b",
+  "prompt_versions": {
+   "holding_text_checker": "1.0.0",
+   "instrument_profiler": "1.0.0",
+   "risk_factor_classifier": "1.1.0",
+   "profile_mismatch_validator": "1.2.0",
+   "portfolio_risk_summary": "1.0.0"
+  }
+ },
+ "error": null,
+ "seconds": 11.3
+}

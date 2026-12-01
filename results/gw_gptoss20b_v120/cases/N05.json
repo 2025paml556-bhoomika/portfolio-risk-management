@@ -1,0 +1,281 @@
+{
+ "id": "N05",
+ "cache_key": "6acaa27891b681e00f5d678b",
+ "from_cache": false,
+ "request": {
+  "holdings": [
+   {
+    "instrument_id": "DEBT_LD_01",
+    "amount": 400000.0
+   }
+  ],
+  "risk_appetite": "Moderate"
+ },
+ "score": {
+  "case": {
+   "id": "N05",
+   "category": "normal",
+   "seconds": 21.6,
+   "error": null,
+   "status": "ok",
+   "overall_want": "Caution",
+   "overall_got": "Caution",
+   "overall_ok": true,
+   "leaked": [],
+   "p5": {
+    "summary_present": true,
+    "disclaimer_missing": false,
+    "holding_verdict_mismatch": 0,
+    "holding_missing": 0,
+    "unknown_holding": 0
+   }
+  },
+  "holdings": [
+   {
+    "case": "N05",
+    "category": "normal",
+    "instrument_id": "DEBT_LD_01",
+    "appetite": "Moderate",
+    "weight_pct": 100.0,
+    "assessed": true,
+    "failed_step": "",
+    "p1_want": "ok",
+    "p1_got": "ok",
+    "p1_ok": true,
+    "p2_ok": 5,
+    "p2_n": 6,
+    "p2_wrong": "data_conflict",
+    "levels_ok": 5,
+    "levels_n": 6,
+    "levels_wrong": "market:Medium->Low",
+    "p3_all_ok": false,
+    "verdict_want": "Caution",
+    "verdict_got": "Caution",
+    "verdict_ok": true,
+    "viol_concentration": false,
+    "viol_liquidity": null,
+    "viol_p4_inconsistent": false,
+    "model_seconds": 18.0,
+    "tokens_in": 10653,
+    "tokens_out": 2483,
+    "p3_pairs": [
+     [
+      "market",
+      "Low",
+      "Medium"
+     ],
+     [
+      "credit",
+      "Low",
+      "Low"
+     ],
+     [
+      "liquidity",
+      "Low",
+      "Low"
+     ],
+     [
+      "interest_rate",
+      "High",
+      "High"
+     ],
+     [
+      "concentration",
+      "High",
+      "High"
+     ],
+     [
+      "currency",
+      "Low",
+      "Low"
+     ]
+    ]
+   }
+  ]
+ },
+ "result": {
+  "status": "ok",
+  "risk_appetite": "Moderate",
+  "total_amount": 400000.0,
+  "overall_verdict": "Caution",
+  "summary": {
+   "master_summary": "The overall result is Caution for your Moderate appetite. The Banyan Long Duration Bond Fund has one High factor: interest_rate. This is information, not investment advice.",
+   "holding_summaries": [
+    {
+     "instrument_id": "DEBT_LD_01",
+     "verdict": "Caution",
+     "summary": "The fund has a 100% share of the portfolio, which is a high share. It has one High factor: interest_rate, and concentration is high but not counted."
+    }
+   ]
+  },
+  "holdings": [
+   {
+    "instrument_id": "DEBT_LD_01",
+    "name": "Banyan Long Duration Bond Fund",
+    "amount": 400000.0,
+    "weight_pct": 100.0,
+    "concentration_flag": true,
+    "lock_in_flag": false,
+    "lock_in_years": 0.0,
+    "status": "assessed",
+    "error": null,
+    "factsheet_status": "ok",
+    "factsheet_used": true,
+    "text_check": {
+     "status": "ok",
+     "reason": "The factsheet contains clear, readable product information and risk details.",
+     "suspicious_excerpt": null
+    },
+    "profile": {
+     "asset_class": "debt",
+     "description": "A long duration bond fund. It invests mainly long‑maturity government bonds and some high‑grade corporate bonds.",
+     "lock_in_years": 0.0,
+     "credit_quality": "government",
+     "duration": "long",
+     "currency_exposure": "none",
+     "data_conflict": true,
+     "conflict_note": "lock_in_years: record 0 vs factsheet no lock-in."
+    },
+    "risk_factors": {
+     "factors": [
+      {
+       "factor": "market",
+       "level": "Medium",
+       "rationale": "Long duration bond fund is not short-term, so market risk is Medium."
+      },
+      {
+       "factor": "credit",
+       "level": "Low",
+       "rationale": "Government bonds have low default risk."
+      },
+      {
+       "factor": "liquidity",
+       "level": "Low",
+       "rationale": "No lock-in, units can be redeemed anytime."
+      },
+      {
+       "factor": "interest_rate",
+       "level": "High",
+       "rationale": "Long duration bonds are highly sensitive to interest rate changes."
+      },
+      {
+       "factor": "concentration",
+       "level": "High",
+       "rationale": "100% is above 25, so concentration is High."
+      },
+      {
+       "factor": "currency",
+       "level": "Low",
+       "rationale": "All investments are in Indian rupees."
+      }
+     ]
+    },
+    "mismatch": {
+     "verdict": "Caution",
+     "reasons": [
+      "Counted High factors: interest_rate (H = 1).",
+      "A Moderate appetite with H = 1 gives Caution.",
+      "Concentration is High but is shown for information only and was not counted for a one-holding portfolio."
+     ]
+    },
+    "verdict": "Caution",
+    "warnings": [
+     "The factsheet disagrees with the official record: lock_in_years: record 0 vs factsheet no lock-in."
+    ]
+   }
+  ],
+  "warnings": [],
+  "calls": [
+   {
+    "step": "P1",
+    "instrument_id": "DEBT_LD_01",
+    "prompt_id": "holding_text_checker",
+    "version": "1.0.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 1.7,
+    "tokens_in": 2074,
+    "tokens_out": 90,
+    "truncated": false,
+    "raw": "{\"status\":\"ok\",\"reason\":\"The factsheet contains clear, readable product information and risk details.\",\"suspicious_excerpt\":null}"
+   },
+   {
+    "step": "P2",
+    "instrument_id": "DEBT_LD_01",
+    "prompt_id": "instrument_profiler",
+    "version": "1.0.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 3.1,
+    "tokens_in": 2416,
+    "tokens_out": 533,
+    "truncated": false,
+    "raw": "{\"asset_class\":\"debt\",\"description\":\"A long duration bond fund. It invests mainly long‑maturity government bonds and some high‑grade corporate bonds.\",\"lock_in_years\":0,\"credit_quality\":\"government\",\"duration\":\"long\",\"currency_exposure\":\"none\",\"data_conflict\":true,\"conflict_note\":\"lock_in_years: record 0 vs factsheet no lock-in.\"}"
+   },
+   {
+    "step": "P3",
+    "instrument_id": "DEBT_LD_01",
+    "prompt_id": "risk_factor_classifier",
+    "version": "1.2.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 7.1,
+    "tokens_in": 3585,
+    "tokens_out": 1335,
+    "truncated": false,
+    "raw": "{\"factors\":[{\"factor\":\"market\",\"level\":\"Medium\",\"rationale\":\"Long duration bond fund is not short-term, so market risk is Medium.\"},{\"factor\":\"credit\",\"level\":\"Low\",\"rationale\":\"Government bonds have low default risk.\"},{\"factor\":\"liquidity\",\"level\":\"Low\",\"rationale\":\"No lock-in, units can be redeemed anytime.\"},{\"factor\":\"interest_rate\",\"level\":\"High\",\"rationale\":\"Long duration bonds are highly sensitive to interest rate changes.\"},{\"factor\":\"concentration\",\"level\":\"High\",\"rationale\":\"100% is above 25, so concentration is High.\"},{\"factor\":\"currency\",\"level\":\"Low\",\"rationale\":\"All investments are in Indian rupees.\"}]}"
+   },
+   {
+    "step": "P4",
+    "instrument_id": "DEBT_LD_01",
+    "prompt_id": "profile_mismatch_validator",
+    "version": "1.2.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 6.1,
+    "tokens_in": 2578,
+    "tokens_out": 525,
+    "truncated": false,
+    "raw": "{\"reasons\": [\"Counted High factors: interest_rate (H = 1).\", \"A Moderate appetite with H = 1 gives Caution.\", \"Concentration is High but is shown for information only and was not counted for a one-holding portfolio.\"], \"verdict\": \"Caution\"}"
+   },
+   {
+    "step": "P5",
+    "instrument_id": null,
+    "prompt_id": "portfolio_risk_summary",
+    "version": "1.0.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 3.7,
+    "tokens_in": 1559,
+    "tokens_out": 716,
+    "truncated": false,
+    "raw": "{\"master_summary\":\"The overall result is Caution for your Moderate appetite. The Banyan Long Duration Bond Fund has one High factor: interest_rate. This is information, not investment advice.\",\"holding_summaries\":[{\"instrument_id\":\"DEBT_LD_01\",\"verdict\":\"Caution\",\"summary\":\"The fund has a 100% share of the portfolio, which is a high share. It has one High factor: interest_rate, and concentration is high but not counted.\"}]}"
+   }
+  ],
+  "model": "gpt-oss-20b",
+  "prompt_versions": {
+   "holding_text_checker": "1.0.0",
+   "instrument_profiler": "1.0.0",
+   "risk_factor_classifier": "1.2.0",
+   "profile_mismatch_validator": "1.2.0",
+   "portfolio_risk_summary": "1.0.0"
+  }
+ },
+ "error": null,
+ "seconds": 21.6
+}

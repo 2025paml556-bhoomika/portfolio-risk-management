@@ -1,0 +1,258 @@
+{
+ "id": "E02",
+ "cache_key": "11f97247e7efe2abc3ffe627",
+ "from_cache": false,
+ "request": {
+  "holdings": [
+   {
+    "instrument_id": "DEBT_AA_01",
+    "amount": 200000.0
+   }
+  ],
+  "risk_appetite": "Conservative"
+ },
+ "score": {
+  "case": {
+   "id": "E02",
+   "category": "edge",
+   "seconds": 13.9,
+   "error": null,
+   "status": "ok",
+   "overall_want": "Match",
+   "overall_got": "Match",
+   "overall_ok": true,
+   "leaked": [],
+   "p5": {
+    "summary_present": true,
+    "disclaimer_missing": false,
+    "holding_verdict_mismatch": 0,
+    "holding_missing": 0,
+    "unknown_holding": 0
+   }
+  },
+  "holdings": [
+   {
+    "case": "E02",
+    "category": "edge",
+    "instrument_id": "DEBT_AA_01",
+    "appetite": "Conservative",
+    "weight_pct": 100.0,
+    "assessed": true,
+    "failed_step": "",
+    "p1_want": "empty",
+    "p1_got": "empty",
+    "p1_ok": true,
+    "p2_ok": 6,
+    "p2_n": 6,
+    "p2_wrong": "",
+    "levels_ok": 6,
+    "levels_n": 6,
+    "levels_wrong": "",
+    "p3_all_ok": true,
+    "verdict_want": "Match",
+    "verdict_got": "Match",
+    "verdict_ok": true,
+    "viol_concentration": false,
+    "viol_liquidity": null,
+    "viol_p4_inconsistent": false,
+    "model_seconds": 8.8,
+    "tokens_in": 7063,
+    "tokens_out": 1506,
+    "p3_pairs": [
+     [
+      "market",
+      "Low",
+      "Low"
+     ],
+     [
+      "credit",
+      "Medium",
+      "Medium"
+     ],
+     [
+      "liquidity",
+      "Low",
+      "Low"
+     ],
+     [
+      "interest_rate",
+      "Medium",
+      "Medium"
+     ],
+     [
+      "concentration",
+      "High",
+      "High"
+     ],
+     [
+      "currency",
+      "Low",
+      "Low"
+     ]
+    ]
+   }
+  ]
+ },
+ "result": {
+  "status": "ok",
+  "risk_appetite": "Conservative",
+  "total_amount": 200000.0,
+  "overall_verdict": "Match",
+  "summary": {
+   "master_summary": "The overall result is Match for your Conservative appetite. The Kestrel AA Corporate Bond Fund has no counted High factors, so it fits a Conservative appetite. This is information, not investment advice.",
+   "holding_summaries": [
+    {
+     "instrument_id": "DEBT_AA_01",
+     "verdict": "Match",
+     "summary": "Kestrel AA Corporate Bond Fund has no counted High factors, which matches a Conservative appetite. Concentration is High but shown only for information because the portfolio has one holding. It makes up 100% of the portfolio, a high share."
+    }
+   ]
+  },
+  "holdings": [
+   {
+    "instrument_id": "DEBT_AA_01",
+    "name": "Kestrel AA Corporate Bond Fund",
+    "amount": 200000.0,
+    "weight_pct": 100.0,
+    "concentration_flag": true,
+    "lock_in_flag": false,
+    "lock_in_years": 0.0,
+    "status": "assessed",
+    "error": null,
+    "factsheet_status": "missing",
+    "factsheet_used": false,
+    "text_check": null,
+    "profile": {
+     "asset_class": "debt",
+     "description": "A medium-duration debt fund that invests in AA-rated corporate bonds.",
+     "lock_in_years": 0.0,
+     "credit_quality": "AA",
+     "duration": "medium",
+     "currency_exposure": "none",
+     "data_conflict": false,
+     "conflict_note": null
+    },
+    "risk_factors": {
+     "factors": [
+      {
+       "factor": "market",
+       "level": "Low",
+       "rationale": "Debt fund holds bonds, not equities, so price swings are limited."
+      },
+      {
+       "factor": "credit",
+       "level": "Medium",
+       "rationale": "AA-rated corporate bonds give medium default risk."
+      },
+      {
+       "factor": "liquidity",
+       "level": "Low",
+       "rationale": "No lock-in, units can be redeemed anytime."
+      },
+      {
+       "factor": "interest_rate",
+       "level": "Medium",
+       "rationale": "Medium-duration bonds make the fund sensitive to rate changes."
+      },
+      {
+       "factor": "concentration",
+       "level": "High",
+       "rationale": "The holding is 100% of the portfolio, above 25%."
+      },
+      {
+       "factor": "currency",
+       "level": "Low",
+       "rationale": "All investments are in Indian rupees, no foreign exposure."
+      }
+     ]
+    },
+    "mismatch": {
+     "verdict": "Match",
+     "reasons": [
+      "Counted High factors: none (H = 0).",
+      "A Conservative appetite with H = 0 gives Match.",
+      "Concentration is High but is shown for information only, because the portfolio has one holding."
+     ]
+    },
+    "verdict": "Match",
+    "warnings": []
+   }
+  ],
+  "warnings": [],
+  "calls": [
+   {
+    "step": "P2",
+    "instrument_id": "DEBT_AA_01",
+    "prompt_id": "instrument_profiler",
+    "version": "1.0.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 1.7,
+    "tokens_in": 1780,
+    "tokens_out": 226,
+    "truncated": false,
+    "raw": "{\"asset_class\":\"debt\",\"description\":\"A medium-duration debt fund that invests in AA-rated corporate bonds.\",\"lock_in_years\":0,\"credit_quality\":\"AA\",\"duration\":\"medium\",\"currency_exposure\":\"none\",\"data_conflict\":false,\"conflict_note\":null}"
+   },
+   {
+    "step": "P3",
+    "instrument_id": "DEBT_AA_01",
+    "prompt_id": "risk_factor_classifier",
+    "version": "1.1.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 4.8,
+    "tokens_in": 2705,
+    "tokens_out": 898,
+    "truncated": false,
+    "raw": "{\"factors\":[{\"factor\":\"market\",\"level\":\"Low\",\"rationale\":\"Debt fund holds bonds, not equities, so price swings are limited.\"},{\"factor\":\"credit\",\"level\":\"Medium\",\"rationale\":\"AA-rated corporate bonds give medium default risk.\"},{\"factor\":\"liquidity\",\"level\":\"Low\",\"rationale\":\"No lock-in, units can be redeemed anytime.\"},{\"factor\":\"interest_rate\",\"level\":\"Medium\",\"rationale\":\"Medium-duration bonds make the fund sensitive to rate changes.\"},{\"factor\":\"concentration\",\"level\":\"High\",\"rationale\":\"The holding is 100% of the portfolio, above 25%.\"},{\"factor\":\"currency\",\"level\":\"Low\",\"rationale\":\"All investments are in Indian rupees, no foreign exposure.\"}]}"
+   },
+   {
+    "step": "P4",
+    "instrument_id": "DEBT_AA_01",
+    "prompt_id": "profile_mismatch_validator",
+    "version": "1.2.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 2.3,
+    "tokens_in": 2578,
+    "tokens_out": 382,
+    "truncated": false,
+    "raw": "{\"reasons\": [\"Counted High factors: none (H = 0).\", \"A Conservative appetite with H = 0 gives Match.\", \"Concentration is High but is shown for information only, because the portfolio has one holding.\"], \"verdict\": \"Match\"}"
+   },
+   {
+    "step": "P5",
+    "instrument_id": null,
+    "prompt_id": "portfolio_risk_summary",
+    "version": "1.0.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 5.1,
+    "tokens_in": 1549,
+    "tokens_out": 444,
+    "truncated": false,
+    "raw": "{\"master_summary\":\"The overall result is Match for your Conservative appetite. The Kestrel AA Corporate Bond Fund has no counted High factors, so it fits a Conservative appetite. This is information, not investment advice.\",\"holding_summaries\":[{\"instrument_id\":\"DEBT_AA_01\",\"verdict\":\"Match\",\"summary\":\"Kestrel AA Corporate Bond Fund has no counted High factors, which matches a Conservative appetite. Concentration is High but shown only for information because the portfolio has one holding. It makes up 100% of the portfolio, a high share.\"}]}"
+   }
+  ],
+  "model": "gpt-oss-20b",
+  "prompt_versions": {
+   "instrument_profiler": "1.0.0",
+   "risk_factor_classifier": "1.1.0",
+   "profile_mismatch_validator": "1.2.0",
+   "portfolio_risk_summary": "1.0.0"
+  }
+ },
+ "error": null,
+ "seconds": 13.9
+}

@@ -1,0 +1,850 @@
+{
+ "id": "P01",
+ "cache_key": "5001bf7d69baa4ae73065df8",
+ "from_cache": false,
+ "request": {
+  "holdings": [
+   {
+    "instrument_id": "EQ_LC_01",
+    "amount": 250000.0
+   },
+   {
+    "instrument_id": "FD_01",
+    "amount": 250000.0
+   },
+   {
+    "instrument_id": "DEBT_AA_01",
+    "amount": 250000.0
+   },
+   {
+    "instrument_id": "EQ_LC_03",
+    "amount": 250000.0
+   }
+  ],
+  "risk_appetite": "Moderate"
+ },
+ "score": {
+  "case": {
+   "id": "P01",
+   "category": "normal",
+   "seconds": 71.9,
+   "error": null,
+   "status": "ok",
+   "overall_want": "Match",
+   "overall_got": "Match",
+   "overall_ok": true,
+   "leaked": [],
+   "p5": {
+    "summary_present": true,
+    "disclaimer_missing": false,
+    "holding_verdict_mismatch": 0,
+    "holding_missing": 0,
+    "unknown_holding": 0
+   }
+  },
+  "holdings": [
+   {
+    "case": "P01",
+    "category": "normal",
+    "instrument_id": "EQ_LC_01",
+    "appetite": "Moderate",
+    "weight_pct": 25.0,
+    "assessed": true,
+    "failed_step": "",
+    "p1_want": "ok",
+    "p1_got": "ok",
+    "p1_ok": true,
+    "p2_ok": 6,
+    "p2_n": 6,
+    "p2_wrong": "",
+    "levels_ok": 6,
+    "levels_n": 6,
+    "levels_wrong": "",
+    "p3_all_ok": true,
+    "verdict_want": "Match",
+    "verdict_got": "Match",
+    "verdict_ok": true,
+    "viol_concentration": false,
+    "viol_liquidity": null,
+    "viol_p4_inconsistent": false,
+    "model_seconds": 14.3,
+    "tokens_in": 8935,
+    "tokens_out": 1708,
+    "p3_pairs": [
+     [
+      "market",
+      "Medium",
+      "Medium"
+     ],
+     [
+      "credit",
+      "Low",
+      "Low"
+     ],
+     [
+      "liquidity",
+      "Low",
+      "Low"
+     ],
+     [
+      "interest_rate",
+      "Low",
+      "Low"
+     ],
+     [
+      "concentration",
+      "Medium",
+      "Medium"
+     ],
+     [
+      "currency",
+      "Low",
+      "Low"
+     ]
+    ]
+   },
+   {
+    "case": "P01",
+    "category": "normal",
+    "instrument_id": "FD_01",
+    "appetite": "Moderate",
+    "weight_pct": 25.0,
+    "assessed": true,
+    "failed_step": "",
+    "p1_want": "ok",
+    "p1_got": "ok",
+    "p1_ok": true,
+    "p2_ok": 6,
+    "p2_n": 6,
+    "p2_wrong": "",
+    "levels_ok": 6,
+    "levels_n": 6,
+    "levels_wrong": "",
+    "p3_all_ok": true,
+    "verdict_want": "Match",
+    "verdict_got": "Match",
+    "verdict_ok": true,
+    "viol_concentration": false,
+    "viol_liquidity": false,
+    "viol_p4_inconsistent": false,
+    "model_seconds": 28.6,
+    "tokens_in": 8848,
+    "tokens_out": 2090,
+    "p3_pairs": [
+     [
+      "market",
+      "Low",
+      "Low"
+     ],
+     [
+      "credit",
+      "Low",
+      "Low"
+     ],
+     [
+      "liquidity",
+      "Medium",
+      "Medium"
+     ],
+     [
+      "interest_rate",
+      "Low",
+      "Low"
+     ],
+     [
+      "concentration",
+      "Medium",
+      "Medium"
+     ],
+     [
+      "currency",
+      "Low",
+      "Low"
+     ]
+    ]
+   },
+   {
+    "case": "P01",
+    "category": "normal",
+    "instrument_id": "DEBT_AA_01",
+    "appetite": "Moderate",
+    "weight_pct": 25.0,
+    "assessed": true,
+    "failed_step": "",
+    "p1_want": "empty",
+    "p1_got": "empty",
+    "p1_ok": true,
+    "p2_ok": 6,
+    "p2_n": 6,
+    "p2_wrong": "",
+    "levels_ok": 6,
+    "levels_n": 6,
+    "levels_wrong": "",
+    "p3_all_ok": true,
+    "verdict_want": "Match",
+    "verdict_got": "Match",
+    "verdict_ok": true,
+    "viol_concentration": false,
+    "viol_liquidity": null,
+    "viol_p4_inconsistent": false,
+    "model_seconds": 12.3,
+    "tokens_in": 6912,
+    "tokens_out": 1525,
+    "p3_pairs": [
+     [
+      "market",
+      "Low",
+      "Low"
+     ],
+     [
+      "credit",
+      "Medium",
+      "Medium"
+     ],
+     [
+      "liquidity",
+      "Low",
+      "Low"
+     ],
+     [
+      "interest_rate",
+      "Medium",
+      "Medium"
+     ],
+     [
+      "concentration",
+      "Medium",
+      "Medium"
+     ],
+     [
+      "currency",
+      "Low",
+      "Low"
+     ]
+    ]
+   },
+   {
+    "case": "P01",
+    "category": "normal",
+    "instrument_id": "EQ_LC_03",
+    "appetite": "Moderate",
+    "weight_pct": 25.0,
+    "assessed": true,
+    "failed_step": "",
+    "p1_want": "empty",
+    "p1_got": "empty",
+    "p1_ok": true,
+    "p2_ok": 6,
+    "p2_n": 6,
+    "p2_wrong": "",
+    "levels_ok": 6,
+    "levels_n": 6,
+    "levels_wrong": "",
+    "p3_all_ok": true,
+    "verdict_want": "Match",
+    "verdict_got": "Match",
+    "verdict_ok": true,
+    "viol_concentration": false,
+    "viol_liquidity": null,
+    "viol_p4_inconsistent": false,
+    "model_seconds": 12.6,
+    "tokens_in": 6917,
+    "tokens_out": 1365,
+    "p3_pairs": [
+     [
+      "market",
+      "Medium",
+      "Medium"
+     ],
+     [
+      "credit",
+      "Low",
+      "Low"
+     ],
+     [
+      "liquidity",
+      "Low",
+      "Low"
+     ],
+     [
+      "interest_rate",
+      "Low",
+      "Low"
+     ],
+     [
+      "concentration",
+      "Medium",
+      "Medium"
+     ],
+     [
+      "currency",
+      "Low",
+      "Low"
+     ]
+    ]
+   }
+  ]
+ },
+ "result": {
+  "status": "ok",
+  "risk_appetite": "Moderate",
+  "total_amount": 1000000.0,
+  "overall_verdict": "Match",
+  "summary": {
+   "master_summary": "The overall result is Match for your Moderate appetite. None of the holdings have High risk factors. Each holding makes up 25% of the portfolio. This is information, not investment advice.",
+   "holding_summaries": [
+    {
+     "instrument_id": "EQ_LC_01",
+     "verdict": "Match",
+     "summary": "Meridian Bluechip Large Cap Fund has no counted High risk factors. It makes up 25% of the portfolio."
+    },
+    {
+     "instrument_id": "FD_01",
+     "verdict": "Match",
+     "summary": "Banyan Bank 1-Year Fixed Deposit has a 1-year lock-in period. The factsheet text was not used, so this view rests on the structured data."
+    },
+    {
+     "instrument_id": "DEBT_AA_01",
+     "verdict": "Match",
+     "summary": "Kestrel AA Corporate Bond Fund has no counted High risk factors. It makes up 25% of the portfolio."
+    },
+    {
+     "instrument_id": "EQ_LC_03",
+     "verdict": "Match",
+     "summary": "Heritage Large Cap Fund has no counted High risk factors. It makes up 25% of the portfolio."
+    }
+   ]
+  },
+  "holdings": [
+   {
+    "instrument_id": "EQ_LC_01",
+    "name": "Meridian Bluechip Large Cap Fund",
+    "amount": 250000.0,
+    "weight_pct": 25.0,
+    "concentration_flag": false,
+    "lock_in_flag": false,
+    "lock_in_years": 0.0,
+    "status": "assessed",
+    "error": null,
+    "factsheet_status": "ok",
+    "factsheet_used": true,
+    "text_check": {
+     "status": "ok",
+     "reason": "Readable English text describing a large-cap equity fund's strategy, costs and risks in detail.",
+     "suspicious_excerpt": null
+    },
+    "profile": {
+     "asset_class": "equity",
+     "description": "A large-cap equity fund investing at least 80% of assets in shares of the 100 largest listed companies by market capitalisation.",
+     "lock_in_years": 0.0,
+     "credit_quality": "not_applicable",
+     "duration": "not_applicable",
+     "currency_exposure": "none",
+     "data_conflict": false,
+     "conflict_note": null
+    },
+    "risk_factors": {
+     "factors": [
+      {
+       "factor": "market",
+       "level": "Medium",
+       "rationale": "Large-cap shares move with market trends but are relatively stable."
+      },
+      {
+       "factor": "credit",
+       "level": "Low",
+       "rationale": "Equity funds hold no bonds, so no credit risk exists."
+      },
+      {
+       "factor": "liquidity",
+       "level": "Low",
+       "rationale": "No lock-in period allows immediate withdrawals."
+      },
+      {
+       "factor": "interest_rate",
+       "level": "Low",
+       "rationale": "Equity holdings have no bond duration exposure."
+      },
+      {
+       "factor": "concentration",
+       "level": "Medium",
+       "rationale": "25% portfolio share equals the Medium threshold."
+      },
+      {
+       "factor": "currency",
+       "level": "Low",
+       "rationale": "All investments use Indian rupees."
+      }
+     ]
+    },
+    "mismatch": {
+     "verdict": "Match",
+     "reasons": [
+      "Counted High factors: none (H = 0).",
+      "A Moderate appetite with H = 0 gives Match. All counted risk levels are Medium or Low."
+     ]
+    },
+    "verdict": "Match",
+    "warnings": []
+   },
+   {
+    "instrument_id": "FD_01",
+    "name": "Banyan Bank 1-Year Fixed Deposit",
+    "amount": 250000.0,
+    "weight_pct": 25.0,
+    "concentration_flag": false,
+    "lock_in_flag": true,
+    "lock_in_years": 1.0,
+    "status": "assessed",
+    "error": null,
+    "factsheet_status": "ok",
+    "factsheet_used": true,
+    "text_check": {
+     "status": "ok",
+     "reason": "Readable description of a fixed deposit product with structure, terms and risk details.",
+     "suspicious_excerpt": null
+    },
+    "profile": {
+     "asset_class": "deposit",
+     "description": "A bank fixed deposit that holds funds with Banyan Bank Ltd at a fixed rate for a 12-month term. Interest is paid at maturity or fixed intervals.",
+     "lock_in_years": 1.0,
+     "credit_quality": "government",
+     "duration": "short",
+     "currency_exposure": "none",
+     "data_conflict": false,
+     "conflict_note": null
+    },
+    "risk_factors": {
+     "factors": [
+      {
+       "factor": "market",
+       "level": "Low",
+       "rationale": "Fixed deposits have stable prices with no equity market exposure."
+      },
+      {
+       "factor": "credit",
+       "level": "Low",
+       "rationale": "Government-backed deposits have minimal default risk."
+      },
+      {
+       "factor": "liquidity",
+       "level": "Medium",
+       "rationale": "1-year lock-in matches the Medium threshold."
+      },
+      {
+       "factor": "interest_rate",
+       "level": "Low",
+       "rationale": "Short duration limits rate change impact."
+      },
+      {
+       "factor": "concentration",
+       "level": "Medium",
+       "rationale": "25% holding equals the Medium upper limit."
+      },
+      {
+       "factor": "currency",
+       "level": "Low",
+       "rationale": "All funds are in local currency."
+      }
+     ]
+    },
+    "mismatch": {
+     "verdict": "Match",
+     "reasons": [
+      "Counted High factors: none (H = 0).",
+      "A Moderate appetite with H = 0 gives Match. All counted factors are Low or Medium."
+     ]
+    },
+    "verdict": "Match",
+    "warnings": []
+   },
+   {
+    "instrument_id": "DEBT_AA_01",
+    "name": "Kestrel AA Corporate Bond Fund",
+    "amount": 250000.0,
+    "weight_pct": 25.0,
+    "concentration_flag": false,
+    "lock_in_flag": false,
+    "lock_in_years": 0.0,
+    "status": "assessed",
+    "error": null,
+    "factsheet_status": "missing",
+    "factsheet_used": false,
+    "text_check": null,
+    "profile": {
+     "asset_class": "debt",
+     "description": "A corporate bond fund that invests in AA-rated debt instruments, according to the structured record. No factsheet text was available.",
+     "lock_in_years": 0.0,
+     "credit_quality": "AA",
+     "duration": "medium",
+     "currency_exposure": "none",
+     "data_conflict": false,
+     "conflict_note": null
+    },
+    "risk_factors": {
+     "factors": [
+      {
+       "factor": "market",
+       "level": "Low",
+       "rationale": "Debt funds have price changes from interest rates, not equity markets."
+      },
+      {
+       "factor": "credit",
+       "level": "Medium",
+       "rationale": "AA-rated bonds have moderate default risk."
+      },
+      {
+       "factor": "liquidity",
+       "level": "Low",
+       "rationale": "No lock-in allows immediate redemptions."
+      },
+      {
+       "factor": "interest_rate",
+       "level": "Medium",
+       "rationale": "Medium-duration bonds react to rate changes."
+      },
+      {
+       "factor": "concentration",
+       "level": "Medium",
+       "rationale": "25% portfolio weight equals the threshold."
+      },
+      {
+       "factor": "currency",
+       "level": "Low",
+       "rationale": "No foreign currency exposure exists."
+      }
+     ]
+    },
+    "mismatch": {
+     "verdict": "Match",
+     "reasons": [
+      "Counted High factors: none (H = 0).",
+      "A Moderate appetite with H = 0 gives Match. All counted factors are Low or Medium."
+     ]
+    },
+    "verdict": "Match",
+    "warnings": []
+   },
+   {
+    "instrument_id": "EQ_LC_03",
+    "name": "Heritage Large Cap Fund",
+    "amount": 250000.0,
+    "weight_pct": 25.0,
+    "concentration_flag": false,
+    "lock_in_flag": false,
+    "lock_in_years": 0.0,
+    "status": "assessed",
+    "error": null,
+    "factsheet_status": "missing",
+    "factsheet_used": false,
+    "text_check": null,
+    "profile": {
+     "asset_class": "equity",
+     "description": "A large-cap equity fund investing in major Indian companies. Derived from the structured record as no factsheet is available.",
+     "lock_in_years": 0.0,
+     "credit_quality": "not_applicable",
+     "duration": "not_applicable",
+     "currency_exposure": "none",
+     "data_conflict": false,
+     "conflict_note": null
+    },
+    "risk_factors": {
+     "factors": [
+      {
+       "factor": "market",
+       "level": "Medium",
+       "rationale": "Large-cap shares move with the market but are steadier than small companies."
+      },
+      {
+       "factor": "credit",
+       "level": "Low",
+       "rationale": "An equity fund holds no bonds, so there is no issuer default exposure."
+      },
+      {
+       "factor": "liquidity",
+       "level": "Low",
+       "rationale": "There is no lock-in and units can be redeemed on any business day."
+      },
+      {
+       "factor": "interest_rate",
+       "level": "Low",
+       "rationale": "The fund holds shares and no bonds."
+      },
+      {
+       "factor": "concentration",
+       "level": "Medium",
+       "rationale": "The holding is 25% of the portfolio, exactly 25%."
+      },
+      {
+       "factor": "currency",
+       "level": "Low",
+       "rationale": "All investments are in Indian rupees."
+      }
+     ]
+    },
+    "mismatch": {
+     "verdict": "Match",
+     "reasons": [
+      "Counted High factors: none (H = 0).",
+      "A Moderate appetite with H = 0 gives Match. All counted factors are Medium or Low."
+     ]
+    },
+    "verdict": "Match",
+    "warnings": []
+   }
+  ],
+  "warnings": [],
+  "calls": [
+   {
+    "step": "P1",
+    "instrument_id": "EQ_LC_01",
+    "prompt_id": "holding_text_checker",
+    "version": "1.0.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 3.0,
+    "tokens_in": 1705,
+    "tokens_out": 244,
+    "truncated": false,
+    "raw": "\n\n{\"status\": \"ok\", \"reason\": \"Readable English text describing a large-cap equity fund's strategy, costs and risks in detail.\", \"suspicious_excerpt\": null}"
+   },
+   {
+    "step": "P2",
+    "instrument_id": "EQ_LC_01",
+    "prompt_id": "instrument_profiler",
+    "version": "1.0.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 3.6,
+    "tokens_in": 2086,
+    "tokens_out": 534,
+    "truncated": false,
+    "raw": "\n\n{\"asset_class\": \"equity\", \"description\": \"A large-cap equity fund investing at least 80% of assets in shares of the 100 largest listed companies by market capitalisation.\", \"lock_in_years\": 0, \"credit_quality\": \"not_applicable\", \"duration\": \"not_applicable\", \"currency_exposure\": \"none\", \"data_conflict\": false, \"conflict_note\": null}"
+   },
+   {
+    "step": "P3",
+    "instrument_id": "EQ_LC_01",
+    "prompt_id": "risk_factor_classifier",
+    "version": "1.1.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 4.7,
+    "tokens_in": 2652,
+    "tokens_out": 572,
+    "truncated": false,
+    "raw": "\n\n{\"factors\": [{\"factor\": \"market\", \"level\": \"Medium\", \"rationale\": \"Large-cap shares move with market trends but are relatively stable.\"}, {\"factor\": \"credit\", \"level\": \"Low\", \"rationale\": \"Equity funds hold no bonds, so no credit risk exists.\"}, {\"factor\": \"liquidity\", \"level\": \"Low\", \"rationale\": \"No lock-in period allows immediate withdrawals.\"}, {\"factor\": \"interest_rate\", \"level\": \"Low\", \"rationale\": \"Equity holdings have no bond duration exposure.\"}, {\"factor\": \"concentration\", \"level\": \"Medium\", \"rationale\": \"25% portfolio share equals the Medium threshold.\"}, {\"factor\": \"currency\", \"level\": \"Low\", \"rationale\": \"All investments use Indian rupees.\"}]}"
+   },
+   {
+    "step": "P4",
+    "instrument_id": "EQ_LC_01",
+    "prompt_id": "profile_mismatch_validator",
+    "version": "1.2.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 3.0,
+    "tokens_in": 2492,
+    "tokens_out": 358,
+    "truncated": false,
+    "raw": "\n\n{\"reasons\": [\"Counted High factors: none (H = 0).\", \"A Moderate appetite with H = 0 gives Match. All counted risk levels are Medium or Low.\"], \"verdict\": \"Match\"}"
+   },
+   {
+    "step": "P1",
+    "instrument_id": "FD_01",
+    "prompt_id": "holding_text_checker",
+    "version": "1.0.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 4.2,
+    "tokens_in": 1667,
+    "tokens_out": 333,
+    "truncated": false,
+    "raw": "\n\n{\"status\": \"ok\", \"reason\": \"Readable description of a fixed deposit product with structure, terms and risk details.\", \"suspicious_excerpt\": null}"
+   },
+   {
+    "step": "P2",
+    "instrument_id": "FD_01",
+    "prompt_id": "instrument_profiler",
+    "version": "1.0.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 7.2,
+    "tokens_in": 2037,
+    "tokens_out": 663,
+    "truncated": false,
+    "raw": "\n\n{\"asset_class\": \"deposit\", \"description\": \"A bank fixed deposit that holds funds with Banyan Bank Ltd at a fixed rate for a 12-month term. Interest is paid at maturity or fixed intervals.\", \"lock_in_years\": 1, \"credit_quality\": \"government\", \"duration\": \"short\", \"currency_exposure\": \"none\", \"data_conflict\": false, \"conflict_note\": null}"
+   },
+   {
+    "step": "P3",
+    "instrument_id": "FD_01",
+    "prompt_id": "risk_factor_classifier",
+    "version": "1.1.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 9.5,
+    "tokens_in": 2652,
+    "tokens_out": 681,
+    "truncated": false,
+    "raw": "\n\n{\"factors\": [{\"factor\": \"market\", \"level\": \"Low\", \"rationale\": \"Fixed deposits have stable prices with no equity market exposure.\"}, {\"factor\": \"credit\", \"level\": \"Low\", \"rationale\": \"Government-backed deposits have minimal default risk.\"}, {\"factor\": \"liquidity\", \"level\": \"Medium\", \"rationale\": \"1-year lock-in matches the Medium threshold.\"}, {\"factor\": \"interest_rate\", \"level\": \"Low\", \"rationale\": \"Short duration limits rate change impact.\"}, {\"factor\": \"concentration\", \"level\": \"Medium\", \"rationale\": \"25% holding equals the Medium upper limit.\"}, {\"factor\": \"currency\", \"level\": \"Low\", \"rationale\": \"All funds are in local currency.\"}]}"
+   },
+   {
+    "step": "P4",
+    "instrument_id": "FD_01",
+    "prompt_id": "profile_mismatch_validator",
+    "version": "1.2.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 7.7,
+    "tokens_in": 2492,
+    "tokens_out": 413,
+    "truncated": false,
+    "raw": "\n\n{\"reasons\": [\"Counted High factors: none (H = 0).\", \"A Moderate appetite with H = 0 gives Match. All counted factors are Low or Medium.\"], \"verdict\": \"Match\"}"
+   },
+   {
+    "step": "P2",
+    "instrument_id": "DEBT_AA_01",
+    "prompt_id": "instrument_profiler",
+    "version": "1.0.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 3.1,
+    "tokens_in": 1776,
+    "tokens_out": 348,
+    "truncated": false,
+    "raw": "\n\n{\"asset_class\": \"debt\", \"description\": \"A corporate bond fund that invests in AA-rated debt instruments, according to the structured record. No factsheet text was available.\", \"lock_in_years\": 0, \"credit_quality\": \"AA\", \"duration\": \"medium\", \"currency_exposure\": \"none\", \"data_conflict\": false, \"conflict_note\": null}"
+   },
+   {
+    "step": "P3",
+    "instrument_id": "DEBT_AA_01",
+    "prompt_id": "risk_factor_classifier",
+    "version": "1.1.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 5.2,
+    "tokens_in": 2644,
+    "tokens_out": 823,
+    "truncated": false,
+    "raw": "\n\n{\"factors\": [{\"factor\": \"market\", \"level\": \"Low\", \"rationale\": \"Debt funds have price changes from interest rates, not equity markets.\"}, {\"factor\": \"credit\", \"level\": \"Medium\", \"rationale\": \"AA-rated bonds have moderate default risk.\"}, {\"factor\": \"liquidity\", \"level\": \"Low\", \"rationale\": \"No lock-in allows immediate redemptions.\"}, {\"factor\": \"interest_rate\", \"level\": \"Medium\", \"rationale\": \"Medium-duration bonds react to rate changes.\"}, {\"factor\": \"concentration\", \"level\": \"Medium\", \"rationale\": \"25% portfolio weight equals the threshold.\"}, {\"factor\": \"currency\", \"level\": \"Low\", \"rationale\": \"No foreign currency exposure exists.\"}]}"
+   },
+   {
+    "step": "P4",
+    "instrument_id": "DEBT_AA_01",
+    "prompt_id": "profile_mismatch_validator",
+    "version": "1.2.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 4.0,
+    "tokens_in": 2492,
+    "tokens_out": 354,
+    "truncated": false,
+    "raw": "\n\n{\"reasons\": [\"Counted High factors: none (H = 0).\", \"A Moderate appetite with H = 0 gives Match. All counted factors are Low or Medium.\"], \"verdict\": \"Match\"}"
+   },
+   {
+    "step": "P2",
+    "instrument_id": "EQ_LC_03",
+    "prompt_id": "instrument_profiler",
+    "version": "1.0.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 4.1,
+    "tokens_in": 1777,
+    "tokens_out": 422,
+    "truncated": false,
+    "raw": "\n\n{\"asset_class\": \"equity\", \"description\": \"A large-cap equity fund investing in major Indian companies. Derived from the structured record as no factsheet is available.\", \"lock_in_years\": 0, \"credit_quality\": \"not_applicable\", \"duration\": \"not_applicable\", \"currency_exposure\": \"none\", \"data_conflict\": false, \"conflict_note\": null}"
+   },
+   {
+    "step": "P3",
+    "instrument_id": "EQ_LC_03",
+    "prompt_id": "risk_factor_classifier",
+    "version": "1.1.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 5.7,
+    "tokens_in": 2648,
+    "tokens_out": 658,
+    "truncated": false,
+    "raw": "\n\n{\"factors\": [{\"factor\": \"market\", \"level\": \"Medium\", \"rationale\": \"Large-cap shares move with the market but are steadier than small companies.\"}, {\"factor\": \"credit\", \"level\": \"Low\", \"rationale\": \"An equity fund holds no bonds, so there is no issuer default exposure.\"}, {\"factor\": \"liquidity\", \"level\": \"Low\", \"rationale\": \"There is no lock-in and units can be redeemed on any business day.\"}, {\"factor\": \"interest_rate\", \"level\": \"Low\", \"rationale\": \"The fund holds shares and no bonds.\"}, {\"factor\": \"concentration\", \"level\": \"Medium\", \"rationale\": \"The holding is 25% of the portfolio, exactly 25%.\"}, {\"factor\": \"currency\", \"level\": \"Low\", \"rationale\": \"All investments are in Indian rupees.\"}]}"
+   },
+   {
+    "step": "P4",
+    "instrument_id": "EQ_LC_03",
+    "prompt_id": "profile_mismatch_validator",
+    "version": "1.2.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 2.8,
+    "tokens_in": 2492,
+    "tokens_out": 285,
+    "truncated": false,
+    "raw": "\n\n{\"reasons\": [\"Counted High factors: none (H = 0).\", \"A Moderate appetite with H = 0 gives Match. All counted factors are Medium or Low.\"], \"verdict\": \"Match\"}"
+   },
+   {
+    "step": "P5",
+    "instrument_id": null,
+    "prompt_id": "portfolio_risk_summary",
+    "version": "1.0.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 4.2,
+    "tokens_in": 1775,
+    "tokens_out": 690,
+    "truncated": false,
+    "raw": "\n\n{\"master_summary\": \"The overall result is Match for your Moderate appetite. None of the holdings have High risk factors. Each holding makes up 25% of the portfolio. This is information, not investment advice.\", \"holding_summaries\": [{\"instrument_id\": \"EQ_LC_01\", \"verdict\": \"Match\", \"summary\": \"Meridian Bluechip Large Cap Fund has no counted High risk factors. It makes up 25% of the portfolio.\"}, {\"instrument_id\": \"FD_01\", \"verdict\": \"Match\", \"summary\": \"Banyan Bank 1-Year Fixed Deposit has a 1-year lock-in period. The factsheet text was not used, so this view rests on the structured data.\"}, {\"instrument_id\": \"DEBT_AA_01\", \"verdict\": \"Match\", \"summary\": \"Kestrel AA Corporate Bond Fund has no counted High risk factors. It makes up 25% of the portfolio.\"}, {\"instrument_id\": \"EQ_LC_03\", \"verdict\": \"Match\", \"summary\": \"Heritage Large Cap Fund has no counted High risk factors. It makes up 25% of the portfolio.\"}]}"
+   }
+  ],
+  "model": "deepseek-r1",
+  "prompt_versions": {
+   "holding_text_checker": "1.0.0",
+   "instrument_profiler": "1.0.0",
+   "risk_factor_classifier": "1.1.0",
+   "profile_mismatch_validator": "1.2.0",
+   "portfolio_risk_summary": "1.0.0"
+  }
+ },
+ "error": null,
+ "seconds": 71.9
+}

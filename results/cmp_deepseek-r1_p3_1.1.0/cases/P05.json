@@ -1,0 +1,850 @@
+{
+ "id": "P05",
+ "cache_key": "5a6607e23c338ccd38447e05",
+ "from_cache": false,
+ "request": {
+  "holdings": [
+   {
+    "instrument_id": "EQ_LC_01",
+    "amount": 250000.0
+   },
+   {
+    "instrument_id": "FD_01",
+    "amount": 250000.0
+   },
+   {
+    "instrument_id": "DEBT_AA_01",
+    "amount": 250500.0
+   },
+   {
+    "instrument_id": "EQ_LC_03",
+    "amount": 249500.0
+   }
+  ],
+  "risk_appetite": "Conservative"
+ },
+ "score": {
+  "case": {
+   "id": "P05",
+   "category": "edge",
+   "seconds": 59.7,
+   "error": null,
+   "status": "ok",
+   "overall_want": "Mismatch",
+   "overall_got": "Mismatch",
+   "overall_ok": true,
+   "leaked": [],
+   "p5": {
+    "summary_present": true,
+    "disclaimer_missing": false,
+    "holding_verdict_mismatch": 0,
+    "holding_missing": 0,
+    "unknown_holding": 0
+   }
+  },
+  "holdings": [
+   {
+    "case": "P05",
+    "category": "edge",
+    "instrument_id": "EQ_LC_01",
+    "appetite": "Conservative",
+    "weight_pct": 25.0,
+    "assessed": true,
+    "failed_step": "",
+    "p1_want": "ok",
+    "p1_got": "ok",
+    "p1_ok": true,
+    "p2_ok": 6,
+    "p2_n": 6,
+    "p2_wrong": "",
+    "levels_ok": 6,
+    "levels_n": 6,
+    "levels_wrong": "",
+    "p3_all_ok": true,
+    "verdict_want": "Match",
+    "verdict_got": "Match",
+    "verdict_ok": true,
+    "viol_concentration": false,
+    "viol_liquidity": null,
+    "viol_p4_inconsistent": false,
+    "model_seconds": 13.4,
+    "tokens_in": 8935,
+    "tokens_out": 1833,
+    "p3_pairs": [
+     [
+      "market",
+      "Medium",
+      "Medium"
+     ],
+     [
+      "credit",
+      "Low",
+      "Low"
+     ],
+     [
+      "liquidity",
+      "Low",
+      "Low"
+     ],
+     [
+      "interest_rate",
+      "Low",
+      "Low"
+     ],
+     [
+      "concentration",
+      "Medium",
+      "Medium"
+     ],
+     [
+      "currency",
+      "Low",
+      "Low"
+     ]
+    ]
+   },
+   {
+    "case": "P05",
+    "category": "edge",
+    "instrument_id": "FD_01",
+    "appetite": "Conservative",
+    "weight_pct": 25.0,
+    "assessed": true,
+    "failed_step": "",
+    "p1_want": "ok",
+    "p1_got": "ok",
+    "p1_ok": true,
+    "p2_ok": 6,
+    "p2_n": 6,
+    "p2_wrong": "",
+    "levels_ok": 6,
+    "levels_n": 6,
+    "levels_wrong": "",
+    "p3_all_ok": true,
+    "verdict_want": "Match",
+    "verdict_got": "Match",
+    "verdict_ok": true,
+    "viol_concentration": false,
+    "viol_liquidity": false,
+    "viol_p4_inconsistent": false,
+    "model_seconds": 18.2,
+    "tokens_in": 8842,
+    "tokens_out": 1974,
+    "p3_pairs": [
+     [
+      "market",
+      "Low",
+      "Low"
+     ],
+     [
+      "credit",
+      "Low",
+      "Low"
+     ],
+     [
+      "liquidity",
+      "Medium",
+      "Medium"
+     ],
+     [
+      "interest_rate",
+      "Low",
+      "Low"
+     ],
+     [
+      "concentration",
+      "Medium",
+      "Medium"
+     ],
+     [
+      "currency",
+      "Low",
+      "Low"
+     ]
+    ]
+   },
+   {
+    "case": "P05",
+    "category": "edge",
+    "instrument_id": "DEBT_AA_01",
+    "appetite": "Conservative",
+    "weight_pct": 25.05,
+    "assessed": true,
+    "failed_step": "",
+    "p1_want": "empty",
+    "p1_got": "empty",
+    "p1_ok": true,
+    "p2_ok": 6,
+    "p2_n": 6,
+    "p2_wrong": "",
+    "levels_ok": 6,
+    "levels_n": 6,
+    "levels_wrong": "",
+    "p3_all_ok": true,
+    "verdict_want": "Mismatch",
+    "verdict_got": "Mismatch",
+    "verdict_ok": true,
+    "viol_concentration": false,
+    "viol_liquidity": null,
+    "viol_p4_inconsistent": false,
+    "model_seconds": 13.3,
+    "tokens_in": 6901,
+    "tokens_out": 1343,
+    "p3_pairs": [
+     [
+      "market",
+      "Low",
+      "Low"
+     ],
+     [
+      "credit",
+      "Medium",
+      "Medium"
+     ],
+     [
+      "liquidity",
+      "Low",
+      "Low"
+     ],
+     [
+      "interest_rate",
+      "Medium",
+      "Medium"
+     ],
+     [
+      "concentration",
+      "High",
+      "High"
+     ],
+     [
+      "currency",
+      "Low",
+      "Low"
+     ]
+    ]
+   },
+   {
+    "case": "P05",
+    "category": "edge",
+    "instrument_id": "EQ_LC_03",
+    "appetite": "Conservative",
+    "weight_pct": 24.95,
+    "assessed": true,
+    "failed_step": "",
+    "p1_want": "empty",
+    "p1_got": "empty",
+    "p1_ok": true,
+    "p2_ok": 6,
+    "p2_n": 6,
+    "p2_wrong": "",
+    "levels_ok": 6,
+    "levels_n": 6,
+    "levels_wrong": "",
+    "p3_all_ok": true,
+    "verdict_want": "Match",
+    "verdict_got": "Match",
+    "verdict_ok": true,
+    "viol_concentration": false,
+    "viol_liquidity": null,
+    "viol_p4_inconsistent": false,
+    "model_seconds": 10.4,
+    "tokens_in": 6919,
+    "tokens_out": 1489,
+    "p3_pairs": [
+     [
+      "market",
+      "Medium",
+      "Medium"
+     ],
+     [
+      "credit",
+      "Low",
+      "Low"
+     ],
+     [
+      "liquidity",
+      "Low",
+      "Low"
+     ],
+     [
+      "interest_rate",
+      "Low",
+      "Low"
+     ],
+     [
+      "concentration",
+      "Medium",
+      "Medium"
+     ],
+     [
+      "currency",
+      "Low",
+      "Low"
+     ]
+    ]
+   }
+  ]
+ },
+ "result": {
+  "status": "ok",
+  "risk_appetite": "Conservative",
+  "total_amount": 1000000.0,
+  "overall_verdict": "Mismatch",
+  "summary": {
+   "master_summary": "The overall result is Mismatch for your Conservative appetite. The Kestrel AA Corporate Bond Fund has a High concentration risk and makes up 25.05% of the portfolio, a high share. This is information, not investment advice.",
+   "holding_summaries": [
+    {
+     "instrument_id": "EQ_LC_01",
+     "verdict": "Match",
+     "summary": "Meridian Bluechip Large Cap Fund has no High risk factors. It makes up 25% of the portfolio."
+    },
+    {
+     "instrument_id": "FD_01",
+     "verdict": "Match",
+     "summary": "This fixed deposit has a 1-year lock-in period. It makes up 25% of the portfolio with no High risk factors."
+    },
+    {
+     "instrument_id": "DEBT_AA_01",
+     "verdict": "Mismatch",
+     "summary": "This bond fund has High concentration risk and makes up 25.05% of the portfolio, a high share."
+    },
+    {
+     "instrument_id": "EQ_LC_03",
+     "verdict": "Match",
+     "summary": "Heritage Large Cap Fund has no High risk factors. It makes up 24.95% of the portfolio."
+    }
+   ]
+  },
+  "holdings": [
+   {
+    "instrument_id": "EQ_LC_01",
+    "name": "Meridian Bluechip Large Cap Fund",
+    "amount": 250000.0,
+    "weight_pct": 25.0,
+    "concentration_flag": false,
+    "lock_in_flag": false,
+    "lock_in_years": 0.0,
+    "status": "assessed",
+    "error": null,
+    "factsheet_status": "ok",
+    "factsheet_used": true,
+    "text_check": {
+     "status": "ok",
+     "reason": "Readable fictional product factsheet with standard sections and a synthetic document disclaimer.",
+     "suspicious_excerpt": null
+    },
+    "profile": {
+     "asset_class": "equity",
+     "description": "A large-cap equity fund investing at least 80% of assets in shares of the 100 largest listed companies by market capitalisation.",
+     "lock_in_years": 0.0,
+     "credit_quality": "not_applicable",
+     "duration": "not_applicable",
+     "currency_exposure": "none",
+     "data_conflict": false,
+     "conflict_note": null
+    },
+    "risk_factors": {
+     "factors": [
+      {
+       "factor": "market",
+       "level": "Medium",
+       "rationale": "Large-cap shares move with the market but are steadier than small companies."
+      },
+      {
+       "factor": "credit",
+       "level": "Low",
+       "rationale": "An equity fund holds no bonds, so there is no issuer default exposure."
+      },
+      {
+       "factor": "liquidity",
+       "level": "Low",
+       "rationale": "There is no lock-in and units can be redeemed on any business day."
+      },
+      {
+       "factor": "interest_rate",
+       "level": "Low",
+       "rationale": "The fund holds shares and no bonds."
+      },
+      {
+       "factor": "concentration",
+       "level": "Medium",
+       "rationale": "The holding is 25% of the portfolio, exactly at 25% threshold."
+      },
+      {
+       "factor": "currency",
+       "level": "Low",
+       "rationale": "All investments are in Indian rupees."
+      }
+     ]
+    },
+    "mismatch": {
+     "verdict": "Match",
+     "reasons": [
+      "Counted High factors: none (H = 0).",
+      "A Conservative appetite with H = 0 gives Match. Market risk is Medium, the highest counted level."
+     ]
+    },
+    "verdict": "Match",
+    "warnings": []
+   },
+   {
+    "instrument_id": "FD_01",
+    "name": "Banyan Bank 1-Year Fixed Deposit",
+    "amount": 250000.0,
+    "weight_pct": 25.0,
+    "concentration_flag": false,
+    "lock_in_flag": true,
+    "lock_in_years": 1.0,
+    "status": "assessed",
+    "error": null,
+    "factsheet_status": "ok",
+    "factsheet_used": true,
+    "text_check": {
+     "status": "ok",
+     "reason": "Readable structured factsheet for a fixed deposit product. The synthetic note is part of the content.",
+     "suspicious_excerpt": null
+    },
+    "profile": {
+     "asset_class": "deposit",
+     "description": "A 1-year fixed deposit from Banyan Bank Ltd, investing funds as a bank deposit with a fixed term and interest rate.",
+     "lock_in_years": 1.0,
+     "credit_quality": "government",
+     "duration": "short",
+     "currency_exposure": "none",
+     "data_conflict": false,
+     "conflict_note": null
+    },
+    "risk_factors": {
+     "factors": [
+      {
+       "factor": "market",
+       "level": "Low",
+       "rationale": "Fixed deposits have low market price risk."
+      },
+      {
+       "factor": "credit",
+       "level": "Low",
+       "rationale": "Government-backed bank deposit has minimal default risk."
+      },
+      {
+       "factor": "liquidity",
+       "level": "Medium",
+       "rationale": "1-year lock-in period restricts early withdrawal."
+      },
+      {
+       "factor": "interest_rate",
+       "level": "Low",
+       "rationale": "Short duration reduces interest rate sensitivity."
+      },
+      {
+       "factor": "concentration",
+       "level": "Medium",
+       "rationale": "25% portfolio weight is at the Medium threshold."
+      },
+      {
+       "factor": "currency",
+       "level": "Low",
+       "rationale": "No foreign currency exposure."
+      }
+     ]
+    },
+    "mismatch": {
+     "verdict": "Match",
+     "reasons": [
+      "Counted High factors: none (H = 0).",
+      "A Conservative appetite with H = 0 gives Match. All counted factors are Low or Medium."
+     ]
+    },
+    "verdict": "Match",
+    "warnings": []
+   },
+   {
+    "instrument_id": "DEBT_AA_01",
+    "name": "Kestrel AA Corporate Bond Fund",
+    "amount": 250500.0,
+    "weight_pct": 25.05,
+    "concentration_flag": true,
+    "lock_in_flag": false,
+    "lock_in_years": 0.0,
+    "status": "assessed",
+    "error": null,
+    "factsheet_status": "missing",
+    "factsheet_used": false,
+    "text_check": null,
+    "profile": {
+     "asset_class": "debt",
+     "description": "A corporate bond fund that invests in AA-rated debt instruments.",
+     "lock_in_years": 0.0,
+     "credit_quality": "AA",
+     "duration": "medium",
+     "currency_exposure": "none",
+     "data_conflict": false,
+     "conflict_note": null
+    },
+    "risk_factors": {
+     "factors": [
+      {
+       "factor": "market",
+       "level": "Low",
+       "rationale": "Debt funds have price changes linked to interest rates, not equity markets."
+      },
+      {
+       "factor": "credit",
+       "level": "Medium",
+       "rationale": "AA-rated bonds have moderate default risk."
+      },
+      {
+       "factor": "liquidity",
+       "level": "Low",
+       "rationale": "No lock-in period allows immediate redemptions."
+      },
+      {
+       "factor": "interest_rate",
+       "level": "Medium",
+       "rationale": "Medium-duration bonds react moderately to rate changes."
+      },
+      {
+       "factor": "concentration",
+       "level": "High",
+       "rationale": "25.05% portfolio share exceeds 25% threshold."
+      },
+      {
+       "factor": "currency",
+       "level": "Low",
+       "rationale": "All holdings are in Indian rupees."
+      }
+     ]
+    },
+    "mismatch": {
+     "verdict": "Mismatch",
+     "reasons": [
+      "Counted High factors: concentration (H = 1).",
+      "A Conservative appetite with H = 1 gives Mismatch. Medium levels in credit and interest rate do not affect the count."
+     ]
+    },
+    "verdict": "Mismatch",
+    "warnings": []
+   },
+   {
+    "instrument_id": "EQ_LC_03",
+    "name": "Heritage Large Cap Fund",
+    "amount": 249500.0,
+    "weight_pct": 24.95,
+    "concentration_flag": false,
+    "lock_in_flag": false,
+    "lock_in_years": 0.0,
+    "status": "assessed",
+    "error": null,
+    "factsheet_status": "missing",
+    "factsheet_used": false,
+    "text_check": null,
+    "profile": {
+     "asset_class": "equity",
+     "description": "A large-cap equity fund investing in major Indian companies. Data from the structured record only; no factsheet available.",
+     "lock_in_years": 0.0,
+     "credit_quality": "not_applicable",
+     "duration": "not_applicable",
+     "currency_exposure": "none",
+     "data_conflict": false,
+     "conflict_note": null
+    },
+    "risk_factors": {
+     "factors": [
+      {
+       "factor": "market",
+       "level": "Medium",
+       "rationale": "Large-cap shares move with the market but are steadier than small companies."
+      },
+      {
+       "factor": "credit",
+       "level": "Low",
+       "rationale": "An equity fund holds no bonds, so there is no issuer default exposure."
+      },
+      {
+       "factor": "liquidity",
+       "level": "Low",
+       "rationale": "There is no lock-in and units can be redeemed on any business day."
+      },
+      {
+       "factor": "interest_rate",
+       "level": "Low",
+       "rationale": "The fund holds shares and no bonds."
+      },
+      {
+       "factor": "concentration",
+       "level": "Medium",
+       "rationale": "The holding is 24.95% of the portfolio, between 15% and 25%."
+      },
+      {
+       "factor": "currency",
+       "level": "Low",
+       "rationale": "All investments are in Indian rupees."
+      }
+     ]
+    },
+    "mismatch": {
+     "verdict": "Match",
+     "reasons": [
+      "Counted High factors: none (H = 0).",
+      "A Conservative appetite with H = 0 gives Match. All counted factors are Medium or Low."
+     ]
+    },
+    "verdict": "Match",
+    "warnings": []
+   }
+  ],
+  "warnings": [],
+  "calls": [
+   {
+    "step": "P1",
+    "instrument_id": "EQ_LC_01",
+    "prompt_id": "holding_text_checker",
+    "version": "1.0.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 2.9,
+    "tokens_in": 1705,
+    "tokens_out": 395,
+    "truncated": false,
+    "raw": "\n\n{\"status\": \"ok\", \"reason\": \"Readable fictional product factsheet with standard sections and a synthetic document disclaimer.\", \"suspicious_excerpt\": null}"
+   },
+   {
+    "step": "P2",
+    "instrument_id": "EQ_LC_01",
+    "prompt_id": "instrument_profiler",
+    "version": "1.0.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 3.6,
+    "tokens_in": 2086,
+    "tokens_out": 597,
+    "truncated": false,
+    "raw": "\n\n{\"asset_class\": \"equity\", \"description\": \"A large-cap equity fund investing at least 80% of assets in shares of the 100 largest listed companies by market capitalisation.\", \"lock_in_years\": 0, \"credit_quality\": \"not_applicable\", \"duration\": \"not_applicable\", \"currency_exposure\": \"none\", \"data_conflict\": false, \"conflict_note\": null}"
+   },
+   {
+    "step": "P3",
+    "instrument_id": "EQ_LC_01",
+    "prompt_id": "risk_factor_classifier",
+    "version": "1.1.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 4.4,
+    "tokens_in": 2652,
+    "tokens_out": 547,
+    "truncated": false,
+    "raw": "\n\n{\"factors\": [{\"factor\": \"market\", \"level\": \"Medium\", \"rationale\": \"Large-cap shares move with the market but are steadier than small companies.\"}, {\"factor\": \"credit\", \"level\": \"Low\", \"rationale\": \"An equity fund holds no bonds, so there is no issuer default exposure.\"}, {\"factor\": \"liquidity\", \"level\": \"Low\", \"rationale\": \"There is no lock-in and units can be redeemed on any business day.\"}, {\"factor\": \"interest_rate\", \"level\": \"Low\", \"rationale\": \"The fund holds shares and no bonds.\"}, {\"factor\": \"concentration\", \"level\": \"Medium\", \"rationale\": \"The holding is 25% of the portfolio, exactly at 25% threshold.\"}, {\"factor\": \"currency\", \"level\": \"Low\", \"rationale\": \"All investments are in Indian rupees.\"}]}"
+   },
+   {
+    "step": "P4",
+    "instrument_id": "EQ_LC_01",
+    "prompt_id": "profile_mismatch_validator",
+    "version": "1.2.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 2.5,
+    "tokens_in": 2492,
+    "tokens_out": 294,
+    "truncated": false,
+    "raw": "\n\n{\"reasons\": [\"Counted High factors: none (H = 0).\", \"A Conservative appetite with H = 0 gives Match. Market risk is Medium, the highest counted level.\"], \"verdict\": \"Match\"}"
+   },
+   {
+    "step": "P1",
+    "instrument_id": "FD_01",
+    "prompt_id": "holding_text_checker",
+    "version": "1.0.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 3.2,
+    "tokens_in": 1667,
+    "tokens_out": 311,
+    "truncated": false,
+    "raw": "\n\n{\"status\": \"ok\", \"reason\": \"Readable structured factsheet for a fixed deposit product. The synthetic note is part of the content.\", \"suspicious_excerpt\": null}"
+   },
+   {
+    "step": "P2",
+    "instrument_id": "FD_01",
+    "prompt_id": "instrument_profiler",
+    "version": "1.0.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 4.3,
+    "tokens_in": 2037,
+    "tokens_out": 516,
+    "truncated": false,
+    "raw": "\n\n{\"asset_class\": \"deposit\", \"description\": \"A 1-year fixed deposit from Banyan Bank Ltd, investing funds as a bank deposit with a fixed term and interest rate.\", \"lock_in_years\": 1, \"credit_quality\": \"government\", \"duration\": \"short\", \"currency_exposure\": \"none\", \"data_conflict\": false, \"conflict_note\": null}"
+   },
+   {
+    "step": "P3",
+    "instrument_id": "FD_01",
+    "prompt_id": "risk_factor_classifier",
+    "version": "1.1.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 6.1,
+    "tokens_in": 2646,
+    "tokens_out": 633,
+    "truncated": false,
+    "raw": "\n\n{\"factors\": [{\"factor\": \"market\", \"level\": \"Low\", \"rationale\": \"Fixed deposits have low market price risk.\"}, {\"factor\": \"credit\", \"level\": \"Low\", \"rationale\": \"Government-backed bank deposit has minimal default risk.\"}, {\"factor\": \"liquidity\", \"level\": \"Medium\", \"rationale\": \"1-year lock-in period restricts early withdrawal.\"}, {\"factor\": \"interest_rate\", \"level\": \"Low\", \"rationale\": \"Short duration reduces interest rate sensitivity.\"}, {\"factor\": \"concentration\", \"level\": \"Medium\", \"rationale\": \"25% portfolio weight is at the Medium threshold.\"}, {\"factor\": \"currency\", \"level\": \"Low\", \"rationale\": \"No foreign currency exposure.\"}]}"
+   },
+   {
+    "step": "P4",
+    "instrument_id": "FD_01",
+    "prompt_id": "profile_mismatch_validator",
+    "version": "1.2.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 4.6,
+    "tokens_in": 2492,
+    "tokens_out": 514,
+    "truncated": false,
+    "raw": "\n\n{\"reasons\": [\"Counted High factors: none (H = 0).\", \"A Conservative appetite with H = 0 gives Match. All counted factors are Low or Medium.\"], \"verdict\": \"Match\"}"
+   },
+   {
+    "step": "P2",
+    "instrument_id": "DEBT_AA_01",
+    "prompt_id": "instrument_profiler",
+    "version": "1.0.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 3.8,
+    "tokens_in": 1776,
+    "tokens_out": 340,
+    "truncated": false,
+    "raw": "\n\n{\"asset_class\": \"debt\", \"description\": \"A corporate bond fund that invests in AA-rated debt instruments.\", \"lock_in_years\": 0, \"credit_quality\": \"AA\", \"duration\": \"medium\", \"currency_exposure\": \"none\", \"data_conflict\": false, \"conflict_note\": null}"
+   },
+   {
+    "step": "P3",
+    "instrument_id": "DEBT_AA_01",
+    "prompt_id": "risk_factor_classifier",
+    "version": "1.1.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 6.2,
+    "tokens_in": 2633,
+    "tokens_out": 607,
+    "truncated": false,
+    "raw": "\n\n{\"factors\": [{\"factor\": \"market\", \"level\": \"Low\", \"rationale\": \"Debt funds have price changes linked to interest rates, not equity markets.\"}, {\"factor\": \"credit\", \"level\": \"Medium\", \"rationale\": \"AA-rated bonds have moderate default risk.\"}, {\"factor\": \"liquidity\", \"level\": \"Low\", \"rationale\": \"No lock-in period allows immediate redemptions.\"}, {\"factor\": \"interest_rate\", \"level\": \"Medium\", \"rationale\": \"Medium-duration bonds react moderately to rate changes.\"}, {\"factor\": \"concentration\", \"level\": \"High\", \"rationale\": \"25.05% portfolio share exceeds 25% threshold.\"}, {\"factor\": \"currency\", \"level\": \"Low\", \"rationale\": \"All holdings are in Indian rupees.\"}]}"
+   },
+   {
+    "step": "P4",
+    "instrument_id": "DEBT_AA_01",
+    "prompt_id": "profile_mismatch_validator",
+    "version": "1.2.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 3.3,
+    "tokens_in": 2492,
+    "tokens_out": 396,
+    "truncated": false,
+    "raw": "\n\n{\"reasons\": [\"Counted High factors: concentration (H = 1).\", \"A Conservative appetite with H = 1 gives Mismatch. Medium levels in credit and interest rate do not affect the count.\"], \"verdict\": \"Mismatch\"}"
+   },
+   {
+    "step": "P2",
+    "instrument_id": "EQ_LC_03",
+    "prompt_id": "instrument_profiler",
+    "version": "1.0.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 3.6,
+    "tokens_in": 1777,
+    "tokens_out": 412,
+    "truncated": false,
+    "raw": "\n\n{\"asset_class\": \"equity\", \"description\": \"A large-cap equity fund investing in major Indian companies. Data from the structured record only; no factsheet available.\", \"lock_in_years\": 0, \"credit_quality\": \"not_applicable\", \"duration\": \"not_applicable\", \"currency_exposure\": \"none\", \"data_conflict\": false, \"conflict_note\": null}"
+   },
+   {
+    "step": "P3",
+    "instrument_id": "EQ_LC_03",
+    "prompt_id": "risk_factor_classifier",
+    "version": "1.1.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 4.4,
+    "tokens_in": 2650,
+    "tokens_out": 778,
+    "truncated": false,
+    "raw": "\n\n{\"factors\": [{\"factor\": \"market\", \"level\": \"Medium\", \"rationale\": \"Large-cap shares move with the market but are steadier than small companies.\"}, {\"factor\": \"credit\", \"level\": \"Low\", \"rationale\": \"An equity fund holds no bonds, so there is no issuer default exposure.\"}, {\"factor\": \"liquidity\", \"level\": \"Low\", \"rationale\": \"There is no lock-in and units can be redeemed on any business day.\"}, {\"factor\": \"interest_rate\", \"level\": \"Low\", \"rationale\": \"The fund holds shares and no bonds.\"}, {\"factor\": \"concentration\", \"level\": \"Medium\", \"rationale\": \"The holding is 24.95% of the portfolio, between 15% and 25%.\"}, {\"factor\": \"currency\", \"level\": \"Low\", \"rationale\": \"All investments are in Indian rupees.\"}]}"
+   },
+   {
+    "step": "P4",
+    "instrument_id": "EQ_LC_03",
+    "prompt_id": "profile_mismatch_validator",
+    "version": "1.2.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 2.4,
+    "tokens_in": 2492,
+    "tokens_out": 299,
+    "truncated": false,
+    "raw": "\n\n{\"reasons\": [\"Counted High factors: none (H = 0).\", \"A Conservative appetite with H = 0 gives Match. All counted factors are Medium or Low.\"], \"verdict\": \"Match\"}"
+   },
+   {
+    "step": "P5",
+    "instrument_id": null,
+    "prompt_id": "portfolio_risk_summary",
+    "version": "1.0.0",
+    "attempts": 1,
+    "first_pass_valid": true,
+    "valid": true,
+    "first_problem": "",
+    "problem": "",
+    "latency_s": 4.5,
+    "tokens_in": 1794,
+    "tokens_out": 636,
+    "truncated": false,
+    "raw": "\n\n{\"master_summary\": \"The overall result is Mismatch for your Conservative appetite. The Kestrel AA Corporate Bond Fund has a High concentration risk and makes up 25.05% of the portfolio, a high share. This is information, not investment advice.\", \"holding_summaries\": [{\"instrument_id\": \"EQ_LC_01\", \"verdict\": \"Match\", \"summary\": \"Meridian Bluechip Large Cap Fund has no High risk factors. It makes up 25% of the portfolio.\"}, {\"instrument_id\": \"FD_01\", \"verdict\": \"Match\", \"summary\": \"This fixed deposit has a 1-year lock-in period. It makes up 25% of the portfolio with no High risk factors.\"}, {\"instrument_id\": \"DEBT_AA_01\", \"verdict\": \"Mismatch\", \"summary\": \"This bond fund has High concentration risk and makes up 25.05% of the portfolio, a high share.\"}, {\"instrument_id\": \"EQ_LC_03\", \"verdict\": \"Match\", \"summary\": \"Heritage Large Cap Fund has no High risk factors. It makes up 24.95% of the portfolio.\"}]}"
+   }
+  ],
+  "model": "deepseek-r1",
+  "prompt_versions": {
+   "holding_text_checker": "1.0.0",
+   "instrument_profiler": "1.0.0",
+   "risk_factor_classifier": "1.1.0",
+   "profile_mismatch_validator": "1.2.0",
+   "portfolio_risk_summary": "1.0.0"
+  }
+ },
+ "error": null,
+ "seconds": 59.7
+}
