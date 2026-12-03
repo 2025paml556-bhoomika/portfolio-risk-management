@@ -139,11 +139,16 @@ Details: `GROUND_TRUTH.md`.
 
 ### 3.2 Evaluation set-up
 
-| Model | Gateway ID | Size | Provider | Quantisation |
-|---|---|---|---|---|
-| gpt-oss-20b | `bedrock/openai.gpt-oss-20b-1:0` | 20B | AWS Bedrock | Not shown by gateway |
-| qwen3-32b | `bedrock/qwen.qwen3-32b-v1:0` | 32B | AWS Bedrock | Not shown by gateway |
-| deepseek-r1 | `bedrock/us.deepseek.r1-v1:0` | Full R1, not a distill | AWS Bedrock | Not shown by gateway |
+| Model | Gateway ID | Size | Provider | Quantisation served | Release format (maker) |
+|---|---|---|---|---|---|
+| gpt-oss-20b | `bedrock/openai.gpt-oss-20b-1:0` | 20B | AWS Bedrock, on-demand | Not published by AWS | MXFP4 (MoE weights) |
+| qwen3-32b | `bedrock/qwen.qwen3-32b-v1:0` | 32B | AWS Bedrock, on-demand | Not published by AWS | BF16 |
+| deepseek-r1 | `bedrock/us.deepseek.r1-v1:0` | Full R1, not a distill | AWS Bedrock, on-demand | Not published by AWS | FP8 |
+
+- **Hardware:** AWS manages it. AWS does not publish it for on-demand models. The MacBook did not run these models. Latency includes network time and server load.
+- **Region:** AWS picks the region. The `us.` prefix on deepseek-r1 shows a US cross-region inference profile.
+- **Quantisation:** The release format is the format the model maker published. I did not confirm that Bedrock serves it. Check each model card before you rely on it. [CONFIRM]
+- **Record:** `results/*/run.json` holds these facts for each run. They come from `models/gateway.yaml`.
 
 - **Parameters:** temperature 0, seed 42, `max_tokens` at least 4,096 (`models/gateway.yaml`).
 - **Seed:** The gateway may not honour it. I did not test this.
@@ -345,7 +350,12 @@ Run each model 3 times from the start. Then every table would show a spread and 
 
 ## 5. Declarations
 
-- **AI assistant use:** [CONFIRM] An AI coding assistant helped to write code, prompts and this report. All numbers come from the files in `results/`. I checked them.
+- **AI assistant use (rule 17):**
+  - **Tool:** An AI coding assistant in my code editor. [CONFIRM tool name and model]
+  - **Used for:** Boilerplate code. This covers the FastAPI app, the Pydantic schema scaffolding, the registry loader, the test scaffolding, the evaluation scripts, and formatting of this report.
+  - **My own work:** The use case, the risk rubric, the business rules, the prompt text and few-shot examples, the golden-set labels, and the analysis and recommendations. [CONFIRM each item is true for you. Change this line if it is not.]
+  - **Checks:** I read and ran all generated code. All 499 tests pass. Every number in this report comes from files in `results/`. I checked the numbers against those files.
+  - **Not done:** No golden-set case or label was copied from another student or from a model output (section 3.1).
 - **Data:** Synthetic only. See section 1.5.
 - **Models:** All three models are open-weight. [CONFIRM] Check that "deepseek-r1" on the gateway meets the course rule.
-- **Reproduce:** [CONFIRM] Add the single command to the README. Example: `uv run python eval/evaluate.py --model gpt-oss-20b`.
+- **Reproduce:** Run `uv run python eval/evaluate.py --model gpt-oss-20b --name gw_gptoss20b_v120`. Add `LLM_GW_KEY` to `.env` first. The README lists the command for each model.

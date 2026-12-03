@@ -34,6 +34,18 @@ uv run python eval/evaluate.py --prompt-version risk_factor_classifier=1.0.0   #
 uv run python eval/evaluate.py --cases N01 P02 --name quick       # a subset, into results/quick/
 ```
 
+### Reproduce the reported results
+
+Add `LLM_GW_KEY=<your key>` to `.env`. Then run one command for each gateway model:
+
+```bash
+uv run python eval/evaluate.py --model gpt-oss-20b --name gw_gptoss20b_v120
+uv run python eval/evaluate.py --model qwen3-32b --name gw_qwen3_32b_v120
+uv run python eval/evaluate.py --model deepseek-r1 --name gw_deepseekr1_v120
+```
+
+The gateway models are listed in `models/gateway.yaml`. Use `--no-cache` to call the models again.
+
 Each run writes `results/<name>/` with `summary.txt`, `metrics.json`, `metrics.csv`, `holdings.csv` (one row per
 holding), `run.json` (model, prompt versions, hardware) and `cases/<id>.json` (full result and raw replies). Raw model
 outputs are cached in `results/cache/`, so an interrupted run resumes and a rerun is free (`--no-cache` to redo).

@@ -118,7 +118,14 @@ def run_case(pipe: Pipeline, case: metrics.Case, key: str, use_cache: bool) -> t
     return record, False
 
 
-def hardware() -> dict:
+def hardware(model: str | None = None) -> dict:
+    """Where the model ran. A gateway model ran on the provider's servers, so report its `serving` block from
+    models/gateway.yaml. Any other model ran on this machine, so report the block from models/config.yaml."""
+    from models.gateway import gateway_models
+    served = gateway_models().get(model or "")
+    if served is not None:
+        return {"where": "remote, through the LLM gateway", **served.get("serving", {}),
+                "client_os": platform.platform(), "client_python": platform.python_version()}
     cfg = yaml.safe_load((ROOT / "models" / "config.yaml").read_text(encoding="utf-8"))
     return {**cfg.get("hardware", {}), "os": platform.platform(), "python": platform.python_version()}
 
@@ -155,7 +162,7 @@ def run_eval(client: LLM, pinned: dict[str, str], cases: list[metrics.Case], out
     wall = round(time.perf_counter() - t0, 1)
     write_outputs(out_dir, m, scored, {
         "model": model, "prompt_versions": used, "pinned": pinned, "cases": [c.id for c in cases],
-        "started": started.isoformat(timespec="seconds"), "wall_seconds": wall, "hardware": hardware(),
+        "started": started.isoformat(timespec="seconds"), "wall_seconds": wall, "hardware": hardware(model),
         "note": ("LLM gateway: latency includes the network and server load, not this machine."
                  if getattr(client, "url", "").endswith("/v1/chat/completions")
                  else "Local Ollama, so no API cost. Latency is from this machine only.")})

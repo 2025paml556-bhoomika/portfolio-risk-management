@@ -2,6 +2,7 @@
 # purpose: eval/evaluate.py hashes config.yaml into its cache key, so editing it would throw away the cached
 # qwen3-4b results.
 #
+# `serving` records provider, quantisation and hardware (brief rule 15). eval/evaluate.py copies it into run.json.
 # Endpoint and key come from .env:  LLM_GW_URL (default below)  and  LLM_GW_KEY (required).
 
 gateway:
@@ -17,6 +18,12 @@ models:
   # OpenAI open-weight model. This is the Reference's gpt-oss-20b, served as-is (not a substitute).
   gpt-oss-20b:
     gateway_id: bedrock/openai.gpt-oss-20b-1:0
+    serving:
+      provider: AWS Bedrock (on-demand, through the LLM gateway)
+      quantisation: not published by AWS. Served precision is unconfirmed.
+      release_format: MXFP4 (MoE weights)   # from the model maker, NOT confirmed as the served format
+      hardware: AWS-managed. AWS does not publish it for on-demand models.
+      region: Bedrock on-demand. Region chosen by AWS.
     reference_model: gpt-oss-20b
     send_temperature: true
     # Reasoning models spend max_tokens on reasoning before the answer. The prompts ask for 300-700 tokens,
@@ -26,6 +33,12 @@ models:
   # Qwen3 32B. The Reference asked for Qwen3-14B, so this is the same family at a larger size.
   qwen3-32b:
     gateway_id: bedrock/qwen.qwen3-32b-v1:0
+    serving:
+      provider: AWS Bedrock (on-demand, through the LLM gateway)
+      quantisation: not published by AWS. Served precision is unconfirmed.
+      release_format: BF16   # from the model maker, NOT confirmed as the served format
+      hardware: AWS-managed. AWS does not publish it for on-demand models.
+      region: Bedrock on-demand. Region chosen by AWS.
     reference_model: Qwen3-14B
     send_temperature: true
     min_max_tokens: 4096
@@ -33,6 +46,12 @@ models:
   # DeepSeek R1 (full model). The Reference asked for DeepSeek-R1-Distill-Qwen-14B.
   deepseek-r1:
     gateway_id: bedrock/us.deepseek.r1-v1:0
+    serving:
+      provider: AWS Bedrock (on-demand, through the LLM gateway)
+      quantisation: not published by AWS. Served precision is unconfirmed.
+      release_format: FP8   # from the model maker, NOT confirmed as the served format
+      hardware: AWS-managed. AWS does not publish it for on-demand models.
+      region: Bedrock on-demand, US cross-region inference profile (the us. prefix). Region chosen by AWS.
     reference_model: DeepSeek-R1-Distill-Qwen-14B
     send_temperature: true
     min_max_tokens: 4096

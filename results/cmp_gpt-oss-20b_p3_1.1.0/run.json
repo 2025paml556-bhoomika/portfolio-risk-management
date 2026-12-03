@@ -39,12 +39,14 @@
  "started": "2026-11-30T22:30:35",
  "wall_seconds": 568.5,
  "hardware": {
-  "machine": "MacBook Pro (Mac15,3)",
-  "chip": "Apple M3",
-  "ram_gb": 8,
-  "ollama_version": "0.40.19",
-  "os": "macOS-26.6.2-arm64-arm-64bit",
-  "python": "3.12.3"
+  "where": "remote, through the LLM gateway",
+  "provider": "AWS Bedrock (on-demand, through the LLM gateway)",
+  "quantisation": "not published by AWS. Served precision is unconfirmed.",
+  "release_format": "MXFP4 (MoE weights)",
+  "hardware": "AWS-managed. AWS does not publish it for on-demand models.",
+  "region": "Bedrock on-demand. Region chosen by AWS.",
+  "client_os": "macOS-26.6.2-arm64-arm-64bit",
+  "client_python": "3.12.3"
  },
  "note": "LLM gateway: latency includes the network and server load, not this machine."
 }

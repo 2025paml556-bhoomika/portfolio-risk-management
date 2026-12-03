@@ -290,3 +290,11 @@ def test_main_rejects_bad_arguments(capsys):
     assert evaluate.main(["--model", "no-such-model", "--cases", "N01"]) == 2
     out = capsys.readouterr().out
     assert "no prompt has version" in out and "unknown case id" in out and "not in models/config.yaml" in out
+
+
+def test_gateway_model_hardware_is_not_the_laptop():
+    """A gateway model ran on the provider's servers. run.json must not name this machine as its hardware."""
+    gw = evaluate.hardware("deepseek-r1")
+    assert gw["where"].startswith("remote") and "Bedrock" in gw["provider"] and "chip" not in gw
+    local = evaluate.hardware("qwen3-4b")
+    assert "chip" in local and "provider" not in local
