@@ -36,7 +36,7 @@ Data source: `summary.txt` and `run.json` in each run folder under `results/`.
 | Tokens in / out | 431,193 / 84,111 | 428,256 / 17,888 | 415,288 / 91,694 |
 
 Notes:
-- deepseek-r1 failed one P2 call (case `EQ_LC_04`). The gateway returned `HTTP 400 ValidationException` after 0.6 s on both attempts. That holding has no assessment. The deepseek-r1 P3 numbers in this run may count that holding as wrong. I did not check this.
+- deepseek-r1 failed one P2 call (case `EQ_LC_04`). The gateway returned `HTTP 400 ValidationException` after 0.6 s on both attempts. That holding has no assessment. The scores count that holding as wrong. On the 40 assessed holdings, deepseek-r1 got P3 238/238 and P4 40/40. The gaps to gpt-oss-20b in section 8 may be larger than shown.
 - P4 made no error of its own in any run. Every P4 mistake came from a wrong P3 level that reached P4.
 
 ## 3. Prompt version comparison (P3 `risk_factor_classifier`)

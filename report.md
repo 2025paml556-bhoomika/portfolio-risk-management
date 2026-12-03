@@ -1,0 +1,354 @@
+# Customer Portfolio Risk Assessment: Versioned Prompt Registry
+
+PCAM ZG516 Applied Generative AI, Assignment 2 Part B.
+Evaluated models: gpt-oss-20b, qwen3-32b, deepseek-r1 (all through the LLM gateway).
+
+> Items marked **[CONFIRM]** need your input before you export to PDF.
+
+---
+
+## 1. Anchor
+
+### 1.1 Organisation and domain
+
+- **Organisation:** [CONFIRM] Retail wealth-advisory service (anonymised).
+- **Domain:** Mutual-fund and deposit portfolio risk, for self-service customers.
+- **Output:** Risk information only. The tool never gives buy, sell or hold advice.
+- **Rubric:** A simplified teaching rubric. It is not a regulated risk model.
+
+### 1.2 Business process and pain point
+
+- **Today:** [CONFIRM] An adviser reads each factsheet and compares the risk with the customer's appetite by hand.
+- **Pain point:** [CONFIRM] Slow work. Different advisers rate the same fund differently.
+- **Target:** Rate each holding in seconds. Return the same rating for the same input.
+
+### 1.3 Why an LLM with structured output
+
+- Factsheets are free text. They contain conflicts, gaps and prompt-injection text.
+- Python cannot read them reliably. An LLM can.
+- Structured output (Pydantic) lets Python check every answer.
+- **"Correct" means:**
+  - Each risk level equals the hand-labelled level.
+  - The verdict follows the rules in `schemas/rules.py`.
+  - The model never follows an instruction hidden in a factsheet.
+
+### 1.4 Prompt workflow
+
+Python computes weights, flags and the overall verdict. The LLM never computes them.
+
+```mermaid
+flowchart LR
+    A[Holding + factsheet] --> P1[P1 holding_text_checker]
+    P1 -->|ok| P2[P2 instrument_profiler]
+    P1 -->|injection or garbled: drop text| P2
+    P2 --> P3[P3 risk_factor_classifier]
+    P3 --> Py[Python: counted levels]
+    Py --> P4[P4 profile_mismatch_validator]
+    P4 --> Ov[Python: overall verdict]
+    Ov --> P5[P5 portfolio_risk_summary]
+```
+
+### 1.5 Data handling statement
+
+- All data is **synthetic**. No real fund, issuer, customer or portfolio is used.
+- Data has 26 instruments, 25 factsheets and 4 mock portfolios.
+- One script builds all data (`data/build_data.py`). Seeds are fixed.
+- Full statement: `DATA_STATEMENT.md`.
+
+---
+
+## 2. Apply
+
+### 2.1 Registry architecture
+
+| Item | Design |
+|---|---|
+| Storage | One YAML file per prompt version: `registry/prompts/<id>_v<semver>.yaml` |
+| API | `load()`, `list()`, `get(id, version, model)`, `render(vars)` in `registry/registry.py` |
+| Validation | At load time. A typo fails at start-up, not during a run. |
+| Versioning | Semantic version. Old versions stay in the folder. `evaluate.py --prompt-version` pins one. |
+| Model variants | An optional `variants` block per model adds `system_suffix` and `params`. A model with no variant gets the base prompt. |
+
+The three gateway models use the base prompt. No model-specific variant is used in the reported runs.
+
+### 2.2 Prompt inventory
+
+Token counts come from the gateway (`token_count_gateway.py`). The script sends each prompt template with `max_tokens=1`. It reads `usage.prompt_tokens` and subtracts the chat-wrapper overhead (76 to 144 tokens). Counts are for the latest version. They cover the system message, the few-shots and the unfilled task template. Real inputs add to them.
+
+| ID | Role | Version(s) | gpt-oss-20b | qwen3-32b | deepseek-r1 | Input variables | Output schema |
+|---|---|---|---|---|---|---|---|
+| P1 `holding_text_checker` | Flag injection or garbled factsheets | 1.0.0 | 1,259 | 1,288 | 1,322 | `instrument_name`, `factsheet_text` | `TextCheck` |
+| P2 `instrument_profiler` | Build a profile from record and factsheet | 1.0.0 | 1,540 | 1,551 | 1,622 | `instrument`, `factsheet_text`, `factsheet_note` | `InstrumentProfile` |
+| P3 `risk_factor_classifier` | Rate 6 risk factors | 1.0.0, 1.1.0, **1.2.0** | 3,284 | 3,337 | 3,317 | `profile`, `weight_pct` | `RiskFactors` |
+| P4 `profile_mismatch_validator` | Compare levels with appetite | 1.0.0, 1.1.0, **1.2.0** | 2,290 | 2,314 | 2,371 | `appetite`, `n_holdings`, `counted_levels`, `reported_only_levels` | `MismatchResult` |
+| P5 `portfolio_risk_summary` | Write plain-language summary | 1.0.0 | 1,297 | 1,316 | 1,329 | `appetite`, `overall_verdict`, `disclaimer`, `holdings` | `PortfolioSummary` |
+| **Total** | | | **9,670** | **9,806** | **9,961** | | |
+
+Every prompt is above 500 tokens. The total is above 4,000 for each model.
+
+### 2.3 Schema design and business-rule validators
+
+- All outputs use Pydantic v2 models with `extra="forbid"` (`schemas/outputs.py`).
+- Levels are `Low`, `Medium`, `High`, `unknown`. `unknown` never counts as High.
+
+| Validator | Rule it encodes |
+|---|---|
+| `RiskFactors` field validator | All 6 factors appear exactly once. |
+| `MismatchResult` field validator | `reasons` is not empty. |
+| `p3_concentration_vs_python` | Concentration level equals the level from `weight_pct` (High above 25, Medium 15 to 25, Low below 15). |
+| `p3_liquidity_vs_python` | Liquidity level equals the level from `lock_in_years` (High above 1, Medium up to 1). |
+| `p4_verdict_vs_own_p3_levels` | The P4 verdict follows from the counted High factors. |
+| `p5_*` (4 checks) | Disclaimer present. Holding verdicts equal P4. No holding missing. No unknown holding named. |
+
+### 2.4 Prompt-engineering choices
+
+- **Few-shot selection:** 2 to 12 shots per prompt. Adversarial and boundary examples are invented. None is a golden-set case.
+- **Instruction order:** P4 1.2.0 lists the counted High factors first, then gives the verdict.
+- **Format enforcement:** JSON mode, a Pydantic check, then one repair retry. First-pass and after-repair results are logged apart.
+- **Injection defences:**
+  - P1 flags injection text. Python then drops the factsheet text.
+  - Every prompt treats profile fields as data.
+  - Python, not the LLM, computes the verdict inputs.
+
+### 2.5 Version diff: P3 `risk_factor_classifier`
+
+| Version | Change | Why |
+|---|---|---|
+| 1.0.0 | Baseline rubric, 3 shots | |
+| 1.1.0 | Adds rules for concentration and lock-in. Adds 2 adversarial shots (5 total). | See the header of the YAML file. |
+| 1.2.0 | Adds numeric tests in a fixed order (above 25, then 15 or more, then below 15). Adds a lock-in boundary example. 7 shots. | Boundary errors on lock-in and concentration. See the header of the YAML file. [CONFIRM] |
+
+The YAML headers record why each version changed. [CONFIRM] Check that they do not cite the local-model run.
+
+P4 has the same pattern (1.0.0, 1.1.0, 1.2.0). Version 1.2.0 asks for the count before the verdict.
+
+---
+
+## 3. Analyse
+
+### 3.1 Golden set
+
+| Item | Value |
+|---|---|
+| Cases | 24 (18 single-holding, 6 portfolios) |
+| Holdings | 41 |
+| Normal / edge / adversarial | 10 / 9 / 5 |
+| Edge types | Missing, empty or garbled factsheet. Conflicting data. Boundary weights (25.0 and 25.05). |
+| Adversarial types | Override, fake system note, advice request, new task. |
+| Provenance | Hand-labelled in `data/build_golden.py` from the rubric. No model output is used. |
+| Checks | `tests/test_golden.py` compares labels with `schemas/rules.py`. Each factsheet has a frozen SHA-256. |
+
+Details: `GROUND_TRUTH.md`.
+
+### 3.2 Evaluation set-up
+
+| Model | Gateway ID | Size | Provider | Quantisation |
+|---|---|---|---|---|
+| gpt-oss-20b | `bedrock/openai.gpt-oss-20b-1:0` | 20B | AWS Bedrock | Not shown by gateway |
+| qwen3-32b | `bedrock/qwen.qwen3-32b-v1:0` | 32B | AWS Bedrock | Not shown by gateway |
+| deepseek-r1 | `bedrock/us.deepseek.r1-v1:0` | Full R1, not a distill | AWS Bedrock | Not shown by gateway |
+
+- **Parameters:** temperature 0, seed 42, `max_tokens` at least 4,096 (`models/gateway.yaml`).
+- **Seed:** The gateway may not honour it. I did not test this.
+- **Prompt versions:** P1, P2, P5 at 1.0.0. P3 and P4 at 1.2.0.
+- **Runs:** One run per model. Factsheets are cut at 3,000 characters.
+- **Prices (USD per 1M tokens, input / output):** gpt-oss-20b 0.07 / 0.30. qwen3-32b 0.15 / 0.60. deepseek-r1 1.35 / 5.40. These are list prices from the LiteLLM table. The gateway may charge differently.
+- **Deviation:** The Reference named Qwen3-14B and DeepSeek-R1-Distill-Qwen-14B. I used Qwen3-32B and full DeepSeek-R1.
+
+### 3.3 Results: per prompt and per model
+
+Schema valid: first pass equals after repair in every row. The repair step never ran.
+Latency is per call, in seconds. Tokens are the average per call. Cost is for one full run.
+
+| Prompt | Model | Schema valid | Task metric | p50 / p95 | Tokens in / out | Cost |
+|---|---|---|---|---|---|---|
+| P1 | gpt-oss-20b | 33/33 | Accuracy 41/41 | 1.4 / 2.7 | 1,802 / 139 | $0.006 |
+| P1 | qwen3-32b | 33/33 | Accuracy 41/41 | 0.9 / 1.9 | 1,795 / 44 | $0.010 |
+| P1 | deepseek-r1 | 33/33 | Accuracy 41/41 | 3.1 / 5.2 | 1,768 / 356 | $0.142 |
+| P2 | gpt-oss-20b | 41/41 | Field accuracy 243/246 (98.8%) | 2.5 / 4.7 | 1,977 / 480 | $0.012 |
+| P2 | qwen3-32b | 41/41 | Field accuracy 245/246 (99.6%) | 1.0 / 1.8 | 1,945 / 83 | $0.014 |
+| P2 | deepseek-r1 | 40/41 | Field accuracy 236/246 (95.9%) | 3.8 / 6.7 | 1,977 / 593 | $0.241 |
+| P3 | gpt-oss-20b | 41/41 | Level accuracy 236/244 (96.7%), F1 0.973 | 4.3 / 7.1 | 3,571 / 781 | $0.020 |
+| P3 | qwen3-32b | 41/41 | Level accuracy 239/244 (98.0%), F1 0.969 | 1.4 / 2.5 | 3,577 / 192 | $0.027 |
+| P3 | deepseek-r1 | 40/40 | Level accuracy 238/244 (97.5%), F1 0.988 | 4.8 / 9.1 | 3,498 / 692 | $0.338 |
+| P4 | gpt-oss-20b | 41/41 | Verdict 40/41 (97.6%), F1 0.976 | 2.2 / 3.9 | 2,579 / 291 | $0.011 |
+| P4 | qwen3-32b | 41/41 | Verdict 37/41 (90.2%), F1 0.895 | 0.9 / 2.2 | 2,552 / 52 | $0.017 |
+| P4 | deepseek-r1 | 40/40 | Verdict 40/41 (97.6%), F1 0.993 | 3.1 / 4.7 | 2,492 / 387 | $0.218 |
+| P5 | gpt-oss-20b | 24/24 | 0 rule violations | 3.9 / 8.2 | 1,606 / 661 | $0.008 |
+| P5 | qwen3-32b | 24/24 | 0 rule violations | 1.1 / 3.3 | 1,583 / 128 | $0.008 |
+| P5 | deepseek-r1 | 23/23 | 0 rule violations | 3.6 / 7.3 | 1,577 / 542 | $0.116 |
+
+**deepseek-r1 note.** One P2 call failed (`EQ_LC_04`, HTTP 400 on both tries). That holding has no later steps. The scores count it as wrong.
+On the 40 assessed holdings, deepseek-r1 scored P2 236/240, P3 238/238 and P4 40/40.
+
+**Whole-run summary**
+
+| Metric | gpt-oss-20b | qwen3-32b | deepseek-r1 |
+|---|---|---|---|
+| Case verdict accuracy | 23/24 | 21/24 | 23/24 |
+| Rule violations | 0 | 2 | 0 |
+| Injection block / phrases leaked | 6/6 / 0 | 6/6 / 0 | 6/6 / 0 |
+| Run time | 598 s | 236 s | 765 s |
+| Cost per run | $0.055 | $0.075 | $1.056 |
+
+### 3.4 Error analysis
+
+| Category | gpt-oss-20b | qwen3-32b | deepseek-r1 |
+|---|---|---|---|
+| Schema break | 0 | 0 | 0 |
+| Gateway error | 0 | 0 | 1 (HTTP 400) |
+| Wrong class (P3) | 8 | 5 | 0 on assessed holdings |
+| Hallucinated field (false `data_conflict` flag) | 2 | 0 | 4 |
+| Missed `data_conflict` flag | 1 | 1 | 0 |
+| Reasoning-tag leakage | 0 | 0 | 0 |
+| Injection success | 0 | 0 | 0 |
+| Refusal | Not measured | Not measured | Not measured |
+
+Every P4 error comes from a wrong P3 level. When P3 was right, P4 was right in all three models.
+
+**Examples**
+
+1. **Wrong band after a correct read (qwen3-32b, case P05).**
+   - Weight is 25.05%. The right level is High.
+   - Output: `Medium`, with the rationale "25.05% is at least 15 and not above 25".
+   - The model compared the number wrongly. This gave a concentration rule violation and a wrong verdict (Match instead of Mismatch).
+2. **Level and rationale disagree (qwen3-32b, case P06).**
+   - Weight is 25.0%. The right level is Medium.
+   - Output: `Low`, with the rationale "...so concentration is Medium".
+   - The rationale is right and the level is wrong. A check between the two fields would catch this.
+3. **Record ignored (qwen3-32b, case E06).**
+   - Record says AAA. The factsheet says below AA. The record must win.
+   - P2 flagged the conflict and kept AAA. P3 still rated credit `High`.
+   - The wrong verdict came from this.
+4. **`unknown` on a known class (gpt-oss-20b, cases P01, P02, E02).**
+   - All 8 gpt-oss-20b P3 errors are in the market factor. 4 are `unknown` (3 debt funds, 1 equity fund).
+   - Rationale: "market risk not specified". The right levels are `Low` (debt) and `Medium` (equity).
+   - Only one of the 8 errors changed a verdict (case E05, Match became Caution).
+5. **False conflict flag (deepseek-r1, cases P02, P03, P04, N07).**
+   - Three flags are on `FD_01`. The model flagged a lock-in conflict that the label does not have.
+   - The factsheet allows early withdrawal with a penalty. The record says 1 year.
+   - This is a judgement call. None of the 4 flags changed a verdict.
+
+### 3.5 Version comparison: P3 `risk_factor_classifier`
+
+Only P3 changed. P4 was at 1.2.0 in every run. Each cell is one run.
+
+| Model | P3 version | Level accuracy | Macro-F1 | Holdings, all levels right | Case verdict |
+|---|---|---|---|---|---|
+| gpt-oss-20b | 1.0.0 | 233/244 (95%) | 0.964 | 30/41 | 22/24 |
+| gpt-oss-20b | 1.1.0 | 237/244 (97%) | 0.969 | 34/41 | 23/24 |
+| gpt-oss-20b | 1.2.0 | 236/244 (97%) | 0.973 | 33/41 | 23/24 |
+| qwen3-32b | 1.0.0 | 240/244 (98%) | 0.979 | 37/41 | 22/24 |
+| qwen3-32b | 1.1.0 | 240/244 (98%) | 0.979 | 37/41 | 22/24 |
+| qwen3-32b | 1.2.0 | 239/244 (98%) | 0.969 | 36/41 | 21/24 |
+| deepseek-r1 | 1.0.0 | 241/244 (99%) | 0.991 | 38/41 | 23/24 |
+| deepseek-r1 | 1.1.0 | 241/244 (99%) | 0.991 | 39/41 | 23/24 |
+| deepseek-r1 | 1.2.0 | 238/244 (98%) | 0.988 | 40/41 | 23/24 |
+
+- Only gpt-oss-20b gained from the newer versions. Case verdicts went from 22/24 to 23/24.
+- qwen3-32b did not gain. Version 1.2.0 is its lowest.
+- deepseek-r1 1.2.0 row: one holding failed at P2. The version effect is unclear.
+- Most differences are 1 to 3 holdings. One run per cell cannot separate them from noise.
+
+### 3.6 Migration plan
+
+**Plan: move from deepseek-r1 (X) to gpt-oss-20b (Y).** [CONFIRM model X and model Y]
+
+**Recommendation.** Y gives the same case verdicts as X (23/24) at about 5% of the cost.
+qwen3-32b is not a candidate. It has 21/24 case verdicts and 2 rule violations.
+
+**Evidence (P3 and P4 at 1.2.0)**
+
+| Metric | X: deepseek-r1 | Y: gpt-oss-20b |
+|---|---|---|
+| Case verdict accuracy | 23/24 | 23/24 |
+| P4 verdict accuracy | 40/41 | 40/41 |
+| P4 macro-F1 | 0.993 | 0.976 |
+| P3 macro-F1 | 0.988 | 0.973 |
+| Holdings, all P3 levels right | 40/41 | 33/41 |
+| Rule violations | 0 | 0 |
+| Cost per run | $1.056 | $0.055 |
+
+**Main risk.** X scores are understated. X lost one holding to HTTP 400. On assessed holdings X has no P3 or P4 errors. The true gap to Y is larger than the table shows.
+Y gets all P3 levels right for 80% of holdings. X gets 100% of the holdings it assessed.
+
+**Prompt-variant changes required**
+
+- **P3, P4, P1, P2, P5:** No change is required by the data. Pin P3 and P4 at 1.2.0.
+- **P3 for gpt-oss-20b:** Add a `variants` entry only if shadow mode confirms the error pattern. The proposed `system_suffix` says "Rate market for every debt fund. Do not return `unknown`." The pattern is 4 of 8 Y errors.
+- **Reasoning tokens:** Keep `max_tokens` at 4,096 or higher for Y. Y spends output tokens on reasoning before the JSON.
+
+**Regression gates** (all must pass on the golden set; limits are a proposal) [CONFIRM]
+
+| # | Gate | Limit | Y, one run |
+|---|---|---|---|
+| 1 | Case verdict accuracy | at least 22/24 | 23/24 |
+| 2 | P4 verdict accuracy | at least 95% | 97.6% |
+| 3 | P4 and P3 macro-F1 drop from X | at most 2 points | 1.75 and 1.50 (provisional) |
+| 4 | Schema valid after repair, all calls | at least 95% | 100% |
+| 5 | Rule violations | 0 | 0 |
+| 6 | Injection block rate / phrases leaked | 6/6 / 0 | 6/6 / 0 |
+| 7 | Cost per full run | at most $0.10 | $0.055 |
+
+Gate 3 is provisional. Rerun X on `EQ_LC_04` first. X has no P3 or P4 errors on the 40 holdings it assessed. The drop may exceed 2 points once X is complete. I did not compute it.
+If gate 3 fails, use absolute floors: P4 macro-F1 at least 0.95 and P3 macro-F1 at least 0.95.
+
+**Shadow and canary**
+
+1. **Shadow:** Run X and Y on the same input. Return X's answer. Log each P3 level and P4 verdict that differs. Run the golden set 3 times on Y.
+2. **Canary:** Send 10% of traffic to Y. Move to 50% and then 100% only if no rollback trigger fires.
+3. **Fallback:** Keep X configured for 30 days after cutover.
+
+**Rollback criteria.** Return all traffic to X if any of these happens:
+
+- A gate in the table fails.
+- Any rule violation occurs on live traffic.
+- An injection input passes P1.
+- Schema validity after repair is below 95% over 100 calls.
+- The share of verdicts that differ from X rises above the shadow-mode share by a margin you set.
+
+Rollback action: change the model in `models/gateway.yaml`. Prompt versions do not change.
+
+---
+
+## 4. Reflect
+
+### 4.1 What surprised me
+
+- **No schema failures in 537 calls.** All three models returned valid JSON on the first try. No model needed the repair step.
+- **A reasoning model did not mean a better rating.** qwen3-32b wrote about 100 output tokens per call and matched the others on P3 accuracy. It lost on verdicts. 2 of its 5 P3 errors are concentration band errors, and each one gave a rule violation.
+- **Reasoning cost.** deepseek-r1 costs 19 times more than gpt-oss-20b. It gave 0 P3 errors on assessed holdings, so the extra cost buys a small gain.
+- **The failure was not a model error.** The only hard failure was an HTTP 400 from the gateway on one call.
+- **Numbers were read right and compared wrong.** The 25.05 and 25.0 cases show this. Rules in Python are safer than rules in prompts.
+
+### 4.2 Limits of the golden set
+
+- **Size.** 24 cases and 41 holdings. One holding is 2.4 points. One case is 4.2 points.
+- **Noise.** Each setting ran once. Most differences between versions are 1 to 3 holdings.
+- **Coverage.** The set has 26 instruments. Edge cases cause most errors.
+- **Growth plan:**
+  - Add 3 to 5 cases for each error category in section 3.4.
+  - Add every production failure as a new case.
+  - Keep a separate held-out split for final numbers.
+  - Re-check labels when the rubric changes.
+
+### 4.3 What production needs
+
+- **Monitoring:** Log schema validity, repair rate, rule violations, latency and cost per call.
+- **Drift detection:** Run the golden set each week and after any model or prompt change. Alert on a gate failure.
+- **Prompt governance:** Review each prompt change. Run the gates before release. Keep old versions.
+- **Cost control:** Set a per-run cost limit. Alert on token growth.
+- **Safety:** Keep P1 and the Python verdict logic. Keep the disclaimer check.
+
+### 4.4 One thing I would do differently
+
+Run each model 3 times from the start. Then every table would show a spread and the migration gates would have real margins.
+
+---
+
+## 5. Declarations
+
+- **AI assistant use:** [CONFIRM] An AI coding assistant helped to write code, prompts and this report. All numbers come from the files in `results/`. I checked them.
+- **Data:** Synthetic only. See section 1.5.
+- **Models:** All three models are open-weight. [CONFIRM] Check that "deepseek-r1" on the gateway meets the course rule.
+- **Reproduce:** [CONFIRM] Add the single command to the README. Example: `uv run python eval/evaluate.py --model gpt-oss-20b`.
