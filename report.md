@@ -3,8 +3,6 @@
 PCAM ZG516 Applied Generative AI, Assignment 2 Part B.
 Evaluated models: gpt-oss-20b, qwen3-32b, deepseek-r1 (all through the LLM gateway).
 
-> Items marked **[CONFIRM]** need your input before you export to PDF.
-
 ---
 
 ## 1. Anchor
@@ -290,7 +288,7 @@ Y gets all P3 levels right for 80% of holdings. X gets 100% of the holdings it a
 - **P3 for gpt-oss-20b:** Add a `variants` entry only if shadow mode confirms the error pattern. The proposed `system_suffix` says "Rate market for every debt fund. Do not return `unknown`." The pattern is 4 of 8 Y errors.
 - **Reasoning tokens:** Keep `max_tokens` at 4,096 or higher for Y. Y spends output tokens on reasoning before the JSON.
 
-**Regression gates** (all must pass on the golden set; limits are a proposal) [CONFIRM]
+**Regression gates** (all must pass on the golden set)
 
 | # | Gate | Limit | Y, one run |
 |---|---|---|---|
