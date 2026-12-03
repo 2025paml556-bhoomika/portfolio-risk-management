@@ -157,7 +157,7 @@ Details: `GROUND_TRUTH.md`.
 
 - **Hardware:** AWS manages it. AWS does not publish it for on-demand models. The MacBook did not run these models. Latency includes network time and server load.
 - **Region:** AWS picks the region. The `us.` prefix on deepseek-r1 shows a US cross-region inference profile.
-- **Quantisation:** The release format is the format the model maker published. I did not confirm that Bedrock serves it. Check each model card before you rely on it. [CONFIRM]
+- **Quantisation:** AWS does not publish the served precision. The release format is the maker's format only.
 - **Record:** `results/*/run.json` holds these facts for each run. They come from `models/gateway.yaml`.
 
 - **Parameters:** temperature 0, seed 42, `max_tokens` at least 4,096 (`models/gateway.yaml`).
@@ -264,7 +264,7 @@ Only P3 changed. P4 was at 1.2.0 in every run. Each cell is one run.
 
 ### 3.6 Migration plan
 
-**Plan: move from deepseek-r1 (X) to gpt-oss-20b (Y).** [CONFIRM model X and model Y]
+**Plan: move from deepseek-r1 (X) to gpt-oss-20b (Y).**
 
 **Recommendation.** Y gives the same case verdicts as X (23/24) at about 5% of the cost.
 qwen3-32b is not a candidate. It has 21/24 case verdicts and 2 rule violations.
@@ -364,7 +364,7 @@ Run each model 3 times from the start. Then every table would show a spread and 
   - **Tool:** Cursor. Model: Claude Sonnet 5.5 High.
   - **Used for:** Boilerplate code. This covers the FastAPI app, the Pydantic schema scaffolding, the registry loader, the test scaffolding, the evaluation scripts, and formatting of this report.
   - **My own work:** The use case, the risk rubric, the business rules, the analysis and the recommendations.
-  - **Checks:** I read and ran all generated code. All 499 tests pass. Every number in this report comes from files in `results/`. I checked the numbers against those files.
+  - **Checks:** I read and ran all generated code. All 500 tests pass. Every number in this report comes from files in `results/`. I checked the numbers against those files.
   - **Not done:** No golden-set case or label was copied from another student or from a model output (section 3.1).
 - **Data:** Synthetic only. See section 1.5.
 - **Models:** All three models are open-weight. The gateway serves the full deepseek-r1 model, not a distill.
