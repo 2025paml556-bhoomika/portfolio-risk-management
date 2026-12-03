@@ -46,6 +46,8 @@ uv run python eval/evaluate.py --model deepseek-r1 --name gw_deepseekr1_v120
 
 The gateway models are listed in `models/gateway.yaml`. Use `--no-cache` to call the models again.
 
+The path `eval/results` is a symlink to `results/`. Use either path.
+
 Each run writes `results/<name>/` with `summary.txt`, `metrics.json`, `metrics.csv`, `holdings.csv` (one row per
 holding), `run.json` (model, prompt versions, hardware) and `cases/<id>.json` (full result and raw replies). Raw model
 outputs are cached in `results/cache/`, so an interrupted run resumes and a rerun is free (`--no-cache` to redo).
