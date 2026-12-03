@@ -33,3 +33,12 @@ pythonpath = ["."]
 
 [tool.ruff]
 line-length = 100
+
+[tool.ruff.lint]
+ignore = [
+    "BLE001",  # blind except: eval/run_golden.py catches Exception on purpose
+    "B023",    # loop variable in closure: models/smoke_test.py
+    "C408",    # dict() and list() calls: used for readable keyword-style dicts
+    "ISC004",  # implicit string concatenation in collection literal
+    "RUF012",  # mutable class default: test classes in tests/test_schemas.py
+]

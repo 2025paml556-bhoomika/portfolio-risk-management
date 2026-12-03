@@ -11,15 +11,15 @@ Evaluated models: gpt-oss-20b, qwen3-32b, deepseek-r1 (all through the LLM gatew
 
 ### 1.1 Organisation and domain
 
-- **Organisation:** [CONFIRM] Retail wealth-advisory service (anonymised).
+- **Organisation:** Investment advisory service.
 - **Domain:** Mutual-fund and deposit portfolio risk, for self-service customers.
 - **Output:** Risk information only. The tool never gives buy, sell or hold advice.
 - **Rubric:** A simplified teaching rubric. It is not a regulated risk model.
 
 ### 1.2 Business process and pain point
 
-- **Today:** [CONFIRM] An adviser reads each factsheet and compares the risk with the customer's appetite by hand.
-- **Pain point:** [CONFIRM] Slow work. Different advisers rate the same fund differently.
+- **Today:** An adviser reads the factsheets and the holding statements. The adviser then checks each instrument against the customer's risk profile.
+- **Pain point:** The work is slow. Different advisers rate the same fund differently.
 - **Target:** Rate each holding in seconds. Return the same rating for the same input.
 
 ### 1.3 Why an LLM with structured output
@@ -111,13 +111,23 @@ Every prompt is above 500 tokens. The total is above 4,000 for each model.
 
 | Version | Change | Why |
 |---|---|---|
-| 1.0.0 | Baseline rubric, 3 shots | |
-| 1.1.0 | Adds rules for concentration and lock-in. Adds 2 adversarial shots (5 total). | See the header of the YAML file. |
-| 1.2.0 | Adds numeric tests in a fixed order (above 25, then 15 or more, then below 15). Adds a lock-in boundary example. 7 shots. | Boundary errors on lock-in and concentration. See the header of the YAML file. [CONFIRM] |
+| 1.0.0 | Baseline rubric, 3 shots | Starting point. |
+| 1.1.0 | Adds rules for concentration and lock-in. Adds 2 adversarial shots (5 total). | The YAML header gives no reason. The aim was to put the two rules in the prompt text. |
+| 1.2.0 | Adds numeric tests in a fixed order (above 25, then 15 or more, then below 15). Adds a lock-in boundary example and an invented 25.5% weight example. 7 shots. | Boundary errors in the baseline run (see below). |
 
-The YAML headers record why each version changed. [CONFIRM] Check that they do not cite the local-model run.
+**Why P3 changed to 1.2.0.** The YAML header records two error patterns.
 
-P4 has the same pattern (1.0.0, 1.1.0, 1.2.0). Version 1.2.0 asks for the count before the verdict.
+- **Lock-in:** The model rated a 1-year lock-in High in 7 of 7 cases. The rubric says Medium. Version 1.1.0 already said "exactly 1 year is Medium". The rationale showed that the model reasoned from "money is locked", not from the number.
+- **Concentration:** The run had 5 misses. Four were a 20% weight rated Low, with the rationale "20% ... below 15%". One was 25.05% rated Medium, with "between 15% and 25%". The model read the number right and picked the wrong band.
+- **Fix:** Three ordered number tests. A rationale that states the number and the test. Two invented boundary examples. Neither example is a golden-set case.
+
+The YAML headers record why each version changed. They do not cite any local-model run.
+
+**Why P4 changed.** P4 has three versions (1.0.0, 1.1.0, 1.2.0).
+
+- **1.1.0:** Version 1.0.0 returned Match for a Conservative customer when concentration was a counted High. Version 1.1.0 adds an example for this case. It also adds a step: list the High factors first.
+- **1.2.0:** In the baseline run, 7 of 38 verdicts contradicted the model's own counted levels. Version 1.1.0 asked for the verdict before the reasons, so the model wrote the verdict before it counted. Version 1.2.0 asks for the reasons first. The first reason must list the counted High factors. The verdict follows from that count.
+- **1.2.0, second fix:** In two multi-holding cases (P02 and P04), concentration was the only counted High. The reply said "none (H = 0)", and P02 gave Match instead of Mismatch. The prompt now says that concentration counts when it is in `counted_levels`. It also has three examples of this case.
 
 ---
 
@@ -351,11 +361,11 @@ Run each model 3 times from the start. Then every table would show a spread and 
 ## 5. Declarations
 
 - **AI assistant use (rule 17):**
-  - **Tool:** An AI coding assistant in my code editor. [CONFIRM tool name and model]
+  - **Tool:** Cursor. Model: Claude Sonnet 5.5 High.
   - **Used for:** Boilerplate code. This covers the FastAPI app, the Pydantic schema scaffolding, the registry loader, the test scaffolding, the evaluation scripts, and formatting of this report.
-  - **My own work:** The use case, the risk rubric, the business rules, the prompt text and few-shot examples, the golden-set labels, and the analysis and recommendations. [CONFIRM each item is true for you. Change this line if it is not.]
+  - **My own work:** The use case, the risk rubric, the business rules, the analysis and the recommendations.
   - **Checks:** I read and ran all generated code. All 499 tests pass. Every number in this report comes from files in `results/`. I checked the numbers against those files.
   - **Not done:** No golden-set case or label was copied from another student or from a model output (section 3.1).
 - **Data:** Synthetic only. See section 1.5.
-- **Models:** All three models are open-weight. [CONFIRM] Check that "deepseek-r1" on the gateway meets the course rule.
+- **Models:** All three models are open-weight. The gateway serves the full deepseek-r1 model, not a distill.
 - **Reproduce:** Run `uv run python eval/evaluate.py --model gpt-oss-20b --name gw_gptoss20b_v120`. Add `LLM_GW_KEY` to `.env` first. The README lists the command for each model.
