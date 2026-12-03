@@ -50,10 +50,7 @@ flowchart LR
 
 ### 1.5 Data handling statement
 
-- All data is **synthetic**. No real fund, issuer, customer or portfolio is used.
-- Data has 26 instruments, 25 factsheets and 4 mock portfolios.
-- One script builds all data (`data/build_data.py`). Seeds are fixed.
-- Full statement: `DATA_STATEMENT.md`.
+All data is **synthetic**. It keeps the structure and rules of a typical investment platform. It contains no real fund, issuer, customer or portfolio. I used synthetic data because my organisation does not allow real data to leave it. The repository holds no personal data, client name or real financial figure. The data has 26 instruments, 25 factsheets and 4 mock portfolios. One script builds all data (`data/build_data.py`) with fixed seeds. The gateway key is in an untracked `.env` file. The hosted gateway received only synthetic text. Full statement: `data/DATA_STATEMENT.md`.
 
 ---
 

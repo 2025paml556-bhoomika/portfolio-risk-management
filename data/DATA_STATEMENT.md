@@ -20,10 +20,11 @@ re-running it gives the same files.
 
 ## 2. Why synthetic
 
+- The organisation does not allow real data to leave it. The tool calls a hosted gateway, so only synthetic text can go there.
 - Real factsheets carry copyright, change over time, and name real issuers.
 - We need controlled faults: conflicting data, corrupted text and prompt injection. Real documents
   cannot give those cleanly or on demand.
-- Known inputs give known ground truth, so accuracy can be scored (see `design.md` and, later,
+- Known inputs give known ground truth, so accuracy can be scored (see `design.md` and
   `GROUND_TRUTH.md`).
 
 ## 3. Instrument master

@@ -109,7 +109,7 @@ schemas/    input/output models + validators
 pipeline.py
 app/        main.py, static/index.html
 data/       instrument_master.json, sample_portfolios.json, factsheets/,
-            golden_set.jsonl, DATA_STATEMENT.md, GROUND_TRUTH.md
+            golden_set.jsonl, DATA_STATEMENT.md, GROUND_TRUTH.md (DATA_STATEMENT.md is in data/)
 eval/       evaluate.py, metrics.py, judge.py, results/
 models/config.yaml
 token_count.py
