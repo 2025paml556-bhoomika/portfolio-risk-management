@@ -157,7 +157,10 @@ Edge cases separate the models. I did not test why the adversarial tier is easy.
 - **deepseek-r1 rerun:** One P2 call (case E05, `EQ_LC_04`) failed with HTTP 400 on both tries. I ran that case again and it worked. The other 23 cases come from the cache of the first run. Results: `results/gw_deepseekr1_v120_rerun/`.
 - **Prices (USD per 1M tokens, in / out):** gpt-oss-20b 0.07 / 0.30. qwen3-32b 0.15 / 0.60. deepseek-r1 1.35 / 5.40. These are LiteLLM list prices.
 - **Deviation:** The Reference named Qwen3-14B and DeepSeek-R1-Distill-Qwen-14B. I used Qwen3-32B and full DeepSeek-R1.
-- **LLM-as-judge:** Not used in any reported result. All metrics are exact match against hand labels, or rule checks. The repository holds an unused judge script (`eval/judge.py`). Rule 16 needs 5 hand-scored cases to calibrate a judge. I did not make them.
+- **LLM-as-judge (P5 only):** gpt-oss-20b scores each P5 summary from 1 to 5 for accuracy, coherence and alignment. Every other metric is exact match against hand labels, or a rule check. I scored 12 texts from 6 cases by hand (master and one holding each, 2 per run) with the golden labels in view. The judge saw the facts only.
+  - **Agreement (36 scores):** exact 86%, within 1 point 94%, bias −0.03. Accuracy and coherence match on all 12 texts. Alignment matches on 7 of 12 (58%). Spearman for alignment is 0.24. Two gaps are 2 points: H05 (me 4, judge 2) and H10 (me 3, judge 5).
+  - **Limit:** I gave 5 for accuracy and coherence on every text. So these two columns show no case where the judge must find an error. Alignment is the only column with spread.
+  - **Judge means over all 24 cases (accuracy / coherence / alignment):** gpt-oss-20b 4.94 / 5.00 / 4.31. qwen3-32b 5.00 / 5.00 / 4.18. deepseek-r1 4.84 / 5.00 / 4.49. The judge wrote gpt-oss-20b's summaries too, so that row may be too high. Judge scores do not decide any ranking in this report. Files: `results/judge/`.
 
 ### 3.3 Results: per prompt and per model
 
@@ -280,11 +283,13 @@ Gate 3 fails: the drops are 2.4 and 2.7 points. The first X run had one failed c
 - **A reasoning model did not always rate better.** qwen3-32b wrote about 100 output tokens per call. It matched the others on P3 accuracy but lost on verdicts. 2 of its 5 P3 errors are concentration band errors, and each gave a rule violation.
 - **Reasoning cost.** deepseek-r1 costs 19 times more than gpt-oss-20b. It made 0 P3 errors, against 8. It gained one case verdict. That is a real gain, but small for the price.
 - **The one hard failure was not a model error.** An HTTP 400 from the gateway failed one call and hid the real result. With the rerun, gate 3 fails.
+- **The judge agreed with me but did not test itself.** It matched all my accuracy and coherence scores. I gave 5 to every text, so no error was there to find.
 - **Numbers were read right and compared wrong.** The 25.05 and 25.0 cases show this. Rules in Python are safer than rules in prompts.
 
 ### 4.2 Limits of the golden set
 
 - **Size:** 24 cases and 41 holdings. One holding is 2.4 points. One case is 4.2 points.
+- **Judge check:** 12 hand-scored texts from 6 cases, scored by one person. Alignment agreement (58%) rests on 12 scores.
 - **Noise:** Each setting ran once. Most version differences are 1 to 3 holdings.
 - **Coverage:** 26 instruments. Edge cases cause most errors.
 - **Growth plan:** Add 3 to 5 cases for each error category in section 3.4. Add every production failure as a new case. Keep a held-out split for final numbers. Re-check labels when the rubric changes.
@@ -306,6 +311,6 @@ Run each model 3 times from the start. Then every table would show a spread and 
 
 ## 5. Declarations
 
-- **AI assistant use (rule 17):** Tool: Cursor. Model: Claude Sonnet 5.5. Used for boilerplate: the FastAPI app, schema scaffolding, the registry loader, test scaffolding, evaluation scripts and report formatting. My own work: the use case, the risk rubric, the business rules, the golden set, the analysis and the recommendations. I read and ran all generated code. All 538 tests pass. Every number in this report comes from files in `results/`. No golden-set case was copied from another student or from a model output.
+- **AI assistant use (rule 17):** Tool: Cursor. Model: Claude Sonnet 5.5. Used for boilerplate: the FastAPI app, schema scaffolding, the registry loader, test scaffolding, evaluation scripts, the judge script and report formatting. I scored the 12 judge texts by hand myself. My own work: the use case, the risk rubric, the business rules, the golden set, the analysis and the recommendations. I read and ran all generated code. All 539 tests pass. Every number in this report comes from files in `results/`. No golden-set case was copied from another student or from a model output.
 - **Models:** All three are open-weight. The gateway serves the full deepseek-r1 model, not a distill.
-- **Reproduce:** Add `LLM_GW_KEY` to `.env`. Run `uv run python eval/evaluate.py --model gpt-oss-20b --name gw_gptoss20b_v120`. The README lists the command for each model.
+- **Reproduce:** Add `LLM_GW_KEY` to `.env`. Run `uv run python eval/evaluate.py --model gpt-oss-20b --name gw_gptoss20b_v120`. The README lists the command for each model. For the judge, run `uv run python -m eval.judge run results/<run>`, then `calibrate results/judge/hand_sheet.csv`.

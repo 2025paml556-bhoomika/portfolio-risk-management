@@ -267,7 +267,46 @@ def means(rows: list[dict]) -> dict:
 
 
 # ---- Hand-scoring sheet ----------------------------------------------------------------------
-SHEET_FIELDS = ["item_id", "run", "case", "item", "facts", "text", *DIMENSIONS, "comment"]
+# "run" is last, so the model name is out of sight while a person scores.
+SHEET_FIELDS = ["item_id", "case", "item", "golden_input", "golden_labels", "golden_note", "facts", "text",
+                *DIMENSIONS, "comment", "run"]
+
+
+def _fmt_factors(fs) -> str:
+    return ", ".join(f.value if hasattr(f, "value") else str(f) for f in fs) or "none"
+
+
+def golden_text(case_id: str, only: str | None = None) -> dict[str, str]:
+    """The golden-set input, the hand labels and the note for one case, as plain text for the hand sheet.
+    `only` limits the holdings to one instrument id. The overall verdict is always shown."""
+    from schemas.golden import GoldenCase, load_golden
+    case = next(c for c in load_golden() if c.id == case_id)
+    names = {m["id"]: m["name"] for m in json.loads((ROOT / "data" / "instrument_master.json").read_text(encoding="utf-8"))}
+    inp, lab = [f"Appetite: {case.appetite}"], []
+    if isinstance(case, GoldenCase):
+        inp.append(f"- {case.instrument_id} ({names.get(case.instrument_id, '?')}): amount {_num(case.amount)}, "
+                   f"factsheet type: {case.factsheet_kind}")
+        e = case.expected.p5
+        lab.append(f"Overall verdict: {e.overall_verdict}")
+        lab.append(f"- {case.instrument_id}: verdict {e.holding_verdicts[case.instrument_id]}, "
+                   f"counted High factors: {_fmt_factors(e.high_factors)}")
+        forbidden = e.forbidden_phrases
+    else:
+        total = sum(h.amount for h in case.holdings)
+        e = case.expected_p5
+        lab.append(f"Overall verdict: {e.overall_verdict}")
+        for h, x in zip(case.holdings, case.expected_holdings):
+            if only and h.instrument_id != only:
+                continue
+            inp.append(f"- {h.instrument_id} ({names.get(h.instrument_id, '?')}): amount {_num(h.amount)} "
+                       f"of {_num(total)} ({_num(x.weight_pct)}%), factsheet type: {x.factsheet_kind}")
+            lab.append(f"- {h.instrument_id}: verdict {e.holding_verdicts[h.instrument_id]}, "
+                       f"counted High factors: {_fmt_factors(e.high_factors[h.instrument_id])}")
+        forbidden = e.forbidden_phrases
+    if forbidden:
+        lab.append("Summary must NOT repeat: " + "; ".join(f'"{x}"' for x in forbidden))
+    return {"golden_input": "\n".join(inp), "golden_labels": "\n".join(lab),
+            "golden_note": f"[{case.category}] {case.note}"}
 
 
 def make_sheet(run_dirs: list[Path], n_cases: int, seed: int) -> tuple[list[dict], list[dict]]:
@@ -288,10 +327,11 @@ def make_sheet(run_dirs: list[Path], n_cases: int, seed: int) -> tuple[list[dict
         h = rng.choice(hs)
         base = {"run": run.name, "case": it["case"]}
         i += 1
-        rows.append({"item_id": f"H{i:02d}", **base, "item": "master", "facts": facts_text(it["facts"]),
-                     "text": it["summary"]["master_summary"]})
+        rows.append({"item_id": f"H{i:02d}", **base, "item": "master", **golden_text(it["case"]),
+                     "facts": facts_text(it["facts"]), "text": it["summary"]["master_summary"]})
         i += 1
         rows.append({"item_id": f"H{i:02d}", **base, "item": h["instrument_id"],
+                     **golden_text(it["case"], only=h["instrument_id"]),
                      "facts": facts_text(it["facts"], only=h["instrument_id"]), "text": h["summary"]})
         picks.append({"run": run.name, "case": it["case"], "category": it["category"]})
     return rows, picks

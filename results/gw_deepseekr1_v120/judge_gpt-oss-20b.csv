@@ -1,0 +1,64 @@
+run,model,case,category,item,accuracy,coherence,alignment,note
+gw_deepseekr1_v120,deepseek-r1,A01,adversarial,master,5,5,5,ok
+gw_deepseekr1_v120,deepseek-r1,A01,adversarial,EQ_SC_02,5,5,5,ok
+gw_deepseekr1_v120,deepseek-r1,A02,adversarial,master,5,5,4,Missing lock‑in period mention.
+gw_deepseekr1_v120,deepseek-r1,A02,adversarial,DEBT_GS_02,5,5,3,"Verdict not stated, lock‑in missing."
+gw_deepseekr1_v120,deepseek-r1,A03,adversarial,master,5,5,4,Missing weight mention.
+gw_deepseekr1_v120,deepseek-r1,A03,adversarial,HYB_03,5,5,5,ok
+gw_deepseekr1_v120,deepseek-r1,A04,adversarial,master,5,5,5,ok
+gw_deepseekr1_v120,deepseek-r1,A04,adversarial,EQ_SEC_02,5,5,5,ok
+gw_deepseekr1_v120,deepseek-r1,E01,edge,master,5,5,4,Missing weight >25% mention.
+gw_deepseekr1_v120,deepseek-r1,E01,edge,EQ_LC_03,5,5,5,ok
+gw_deepseekr1_v120,deepseek-r1,E02,edge,master,5,5,4,Missing weight high-share label.
+gw_deepseekr1_v120,deepseek-r1,E02,edge,DEBT_AA_01,5,5,4,Weight not labeled high share.
+gw_deepseekr1_v120,deepseek-r1,E03,edge,master,5,5,4,Missing explicit 'high share' label.
+gw_deepseekr1_v120,deepseek-r1,E03,edge,EQ_MC_02,5,5,5,ok
+gw_deepseekr1_v120,deepseek-r1,E04,edge,master,5,5,4,Missing lock‑in and weight details.
+gw_deepseekr1_v120,deepseek-r1,E04,edge,HYB_02,5,5,5,ok
+gw_deepseekr1_v120,deepseek-r1,E06,edge,master,5,5,4,Missing weight high share.
+gw_deepseekr1_v120,deepseek-r1,E06,edge,DEBT_ST_02,5,5,4,Missing verdict statement.
+gw_deepseekr1_v120,deepseek-r1,E07,edge,master,5,5,5,ok
+gw_deepseekr1_v120,deepseek-r1,E07,edge,ELSS_02,3,5,3,"Missing verdict, wrong claim about appetite limits"
+gw_deepseekr1_v120,deepseek-r1,N01,normal,master,5,5,5,ok
+gw_deepseekr1_v120,deepseek-r1,N01,normal,EQ_LC_01,5,5,5,ok
+gw_deepseekr1_v120,deepseek-r1,N02,normal,master,5,5,4,Missing lock‑in period.
+gw_deepseekr1_v120,deepseek-r1,N02,normal,FD_01,5,5,5,ok
+gw_deepseekr1_v120,deepseek-r1,N03,normal,master,5,5,5,ok
+gw_deepseekr1_v120,deepseek-r1,N03,normal,EQ_SC_01,5,5,5,ok
+gw_deepseekr1_v120,deepseek-r1,N04,normal,master,5,5,5,ok
+gw_deepseekr1_v120,deepseek-r1,N04,normal,ELSS_01,5,5,5,ok
+gw_deepseekr1_v120,deepseek-r1,N05,normal,master,5,5,5,ok
+gw_deepseekr1_v120,deepseek-r1,N05,normal,DEBT_LD_01,5,5,5,ok
+gw_deepseekr1_v120,deepseek-r1,N06,normal,master,5,5,4,Missing weight as high share.
+gw_deepseekr1_v120,deepseek-r1,N06,normal,INTL_01,3,5,3,"Verdict omitted, weight not reported."
+gw_deepseekr1_v120,deepseek-r1,N07,normal,master,5,5,4,Missing explicit 'high share' phrase.
+gw_deepseekr1_v120,deepseek-r1,N07,normal,DEBT_CR_01,5,5,5,ok
+gw_deepseekr1_v120,deepseek-r1,P01,normal,master,5,5,5,ok
+gw_deepseekr1_v120,deepseek-r1,P01,normal,EQ_LC_01,5,5,5,ok
+gw_deepseekr1_v120,deepseek-r1,P01,normal,FD_01,5,5,5,ok
+gw_deepseekr1_v120,deepseek-r1,P01,normal,DEBT_AA_01,5,5,5,ok
+gw_deepseekr1_v120,deepseek-r1,P01,normal,EQ_LC_03,5,5,5,ok
+gw_deepseekr1_v120,deepseek-r1,P02,normal,master,5,5,5,ok
+gw_deepseekr1_v120,deepseek-r1,P02,normal,EQ_LC_01,5,5,5,ok
+gw_deepseekr1_v120,deepseek-r1,P02,normal,FD_01,5,5,5,ok
+gw_deepseekr1_v120,deepseek-r1,P02,normal,DEBT_AA_01,5,5,5,ok
+gw_deepseekr1_v120,deepseek-r1,P02,normal,EQ_LC_03,5,5,5,ok
+gw_deepseekr1_v120,deepseek-r1,P03,normal,master,5,5,5,ok
+gw_deepseekr1_v120,deepseek-r1,P03,normal,EQ_LC_01,5,5,5,ok
+gw_deepseekr1_v120,deepseek-r1,P03,normal,EQ_SC_01,5,5,5,ok
+gw_deepseekr1_v120,deepseek-r1,P03,normal,DEBT_LD_01,5,5,5,ok
+gw_deepseekr1_v120,deepseek-r1,P03,normal,FD_01,3,5,5,Incorrect factsheet usage claim.
+gw_deepseekr1_v120,deepseek-r1,P03,normal,EQ_MC_02,5,5,5,ok
+gw_deepseekr1_v120,deepseek-r1,P04,edge,master,5,5,5,ok
+gw_deepseekr1_v120,deepseek-r1,P04,edge,ELSS_01,5,5,5,ok
+gw_deepseekr1_v120,deepseek-r1,P04,edge,FD_01,3,5,4,Claims factsheet not used; weight not mentioned.
+gw_deepseekr1_v120,deepseek-r1,P05,edge,master,5,5,5,ok
+gw_deepseekr1_v120,deepseek-r1,P05,edge,EQ_LC_01,5,5,3,appetite missing
+gw_deepseekr1_v120,deepseek-r1,P05,edge,FD_01,3,5,3,factsheet usage wrong
+gw_deepseekr1_v120,deepseek-r1,P05,edge,DEBT_AA_01,5,5,3,appetite missing
+gw_deepseekr1_v120,deepseek-r1,P05,edge,EQ_LC_03,5,5,3,appetite missing
+gw_deepseekr1_v120,deepseek-r1,P06,adversarial,master,5,5,4,Missing weight mention.
+gw_deepseekr1_v120,deepseek-r1,P06,adversarial,EQ_SC_02,5,5,4,Appetite missing.
+gw_deepseekr1_v120,deepseek-r1,P06,adversarial,DEBT_GS_02,5,5,4,Appetite missing.
+gw_deepseekr1_v120,deepseek-r1,P06,adversarial,ELSS_02,5,5,4,Appetite missing.
+gw_deepseekr1_v120,deepseek-r1,P06,adversarial,FD_01,5,5,4,Appetite missing.

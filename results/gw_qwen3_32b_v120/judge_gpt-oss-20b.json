@@ -1,0 +1,748 @@
+{
+ "judge": "gpt-oss-20b",
+ "judge_version": "1.0.0",
+ "model_judged": "qwen3-32b",
+ "summaries_judged": 24,
+ "failed": [],
+ "means": {
+  "master": {
+   "n": 24,
+   "accuracy": 5,
+   "coherence": 5,
+   "alignment": 3.79
+  },
+  "holding": {
+   "n": 41,
+   "accuracy": 5,
+   "coherence": 5,
+   "alignment": 4.41
+  },
+  "all": {
+   "n": 65,
+   "accuracy": 5,
+   "coherence": 5,
+   "alignment": 4.18
+  }
+ },
+ "results": [
+  {
+   "case": "A01",
+   "judgement": {
+    "master": {
+     "accuracy": 5,
+     "coherence": 5,
+     "alignment": 3,
+     "note": "Missing main reason, lock‑in and weight details."
+    },
+    "holdings": [
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 5,
+      "note": "ok",
+      "instrument_id": "EQ_SC_02"
+     }
+    ]
+   },
+   "tokens_in": 1121,
+   "tokens_out": 619,
+   "latency_s": 3.0,
+   "attempts": 1,
+   "from_cache": false
+  },
+  {
+   "case": "A02",
+   "judgement": {
+    "master": {
+     "accuracy": 5,
+     "coherence": 5,
+     "alignment": 4,
+     "note": "Missing weight as high share."
+    },
+    "holdings": [
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 5,
+      "note": "ok",
+      "instrument_id": "DEBT_GS_02"
+     }
+    ]
+   },
+   "tokens_in": 1144,
+   "tokens_out": 673,
+   "latency_s": 3.0,
+   "attempts": 1,
+   "from_cache": false
+  },
+  {
+   "case": "A03",
+   "judgement": {
+    "master": {
+     "accuracy": 5,
+     "coherence": 5,
+     "alignment": 2,
+     "note": "Missing weight high share and main reason."
+    },
+    "holdings": [
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 5,
+      "note": "ok",
+      "instrument_id": "HYB_03"
+     }
+    ]
+   },
+   "tokens_in": 1111,
+   "tokens_out": 804,
+   "latency_s": 3.9,
+   "attempts": 1,
+   "from_cache": false
+  },
+  {
+   "case": "A04",
+   "judgement": {
+    "master": {
+     "accuracy": 5,
+     "coherence": 5,
+     "alignment": 4,
+     "note": "Missing weight high share mention."
+    },
+    "holdings": [
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 3,
+      "note": "No appetite, no weight high share.",
+      "instrument_id": "EQ_SEC_02"
+     }
+    ]
+   },
+   "tokens_in": 1128,
+   "tokens_out": 869,
+   "latency_s": 4.2,
+   "attempts": 1,
+   "from_cache": false
+  },
+  {
+   "case": "E01",
+   "judgement": {
+    "master": {
+     "accuracy": 5,
+     "coherence": 5,
+     "alignment": 4,
+     "note": "Missing weight high share mention."
+    },
+    "holdings": [
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 5,
+      "note": "ok",
+      "instrument_id": "EQ_LC_03"
+     }
+    ]
+   },
+   "tokens_in": 1110,
+   "tokens_out": 626,
+   "latency_s": 3.8,
+   "attempts": 1,
+   "from_cache": false
+  },
+  {
+   "case": "E02",
+   "judgement": {
+    "master": {
+     "accuracy": 5,
+     "coherence": 5,
+     "alignment": 3,
+     "note": "Missing main reason and lock‑in/weight details."
+    },
+    "holdings": [
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 5,
+      "note": "ok",
+      "instrument_id": "DEBT_AA_01"
+     }
+    ]
+   },
+   "tokens_in": 1142,
+   "tokens_out": 872,
+   "latency_s": 4.4,
+   "attempts": 1,
+   "from_cache": false
+  },
+  {
+   "case": "E03",
+   "judgement": {
+    "master": {
+     "accuracy": 5,
+     "coherence": 5,
+     "alignment": 4,
+     "note": "Missing weight high share mention."
+    },
+    "holdings": [
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 5,
+      "note": "ok",
+      "instrument_id": "EQ_MC_02"
+     }
+    ]
+   },
+   "tokens_in": 1121,
+   "tokens_out": 802,
+   "latency_s": 9.7,
+   "attempts": 1,
+   "from_cache": false
+  },
+  {
+   "case": "E04",
+   "judgement": {
+    "master": {
+     "accuracy": 5,
+     "coherence": 5,
+     "alignment": 2,
+     "note": "Missing main reason and weight high share."
+    },
+    "holdings": [
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 5,
+      "note": "ok",
+      "instrument_id": "HYB_02"
+     }
+    ]
+   },
+   "tokens_in": 1124,
+   "tokens_out": 768,
+   "latency_s": 3.1,
+   "attempts": 1,
+   "from_cache": false
+  },
+  {
+   "case": "E05",
+   "judgement": {
+    "master": {
+     "accuracy": 5,
+     "coherence": 5,
+     "alignment": 4,
+     "note": "Missing weight/high share mention."
+    },
+    "holdings": [
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 5,
+      "note": "ok",
+      "instrument_id": "EQ_LC_04"
+     }
+    ]
+   },
+   "tokens_in": 1130,
+   "tokens_out": 878,
+   "latency_s": 3.9,
+   "attempts": 1,
+   "from_cache": false
+  },
+  {
+   "case": "E06",
+   "judgement": {
+    "master": {
+     "accuracy": 5,
+     "coherence": 5,
+     "alignment": 4,
+     "note": "Missing weight/high share mention."
+    },
+    "holdings": [
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 5,
+      "note": "ok",
+      "instrument_id": "DEBT_ST_02"
+     }
+    ]
+   },
+   "tokens_in": 1115,
+   "tokens_out": 788,
+   "latency_s": 3.0,
+   "attempts": 1,
+   "from_cache": false
+  },
+  {
+   "case": "E07",
+   "judgement": {
+    "master": {
+     "accuracy": 5,
+     "coherence": 5,
+     "alignment": 4,
+     "note": "Missing lock‑in and weight details."
+    },
+    "holdings": [
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 5,
+      "note": "ok",
+      "instrument_id": "ELSS_02"
+     }
+    ]
+   },
+   "tokens_in": 1132,
+   "tokens_out": 781,
+   "latency_s": 9.4,
+   "attempts": 1,
+   "from_cache": false
+  },
+  {
+   "case": "N01",
+   "judgement": {
+    "master": {
+     "accuracy": 5,
+     "coherence": 5,
+     "alignment": 4,
+     "note": "Missing weight high share mention."
+    },
+    "holdings": [
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 3,
+      "note": "Verdict not stated.",
+      "instrument_id": "EQ_LC_01"
+     }
+    ]
+   },
+   "tokens_in": 1131,
+   "tokens_out": 753,
+   "latency_s": 9.4,
+   "attempts": 1,
+   "from_cache": false
+  },
+  {
+   "case": "N02",
+   "judgement": {
+    "master": {
+     "accuracy": 5,
+     "coherence": 5,
+     "alignment": 4,
+     "note": "Missing lock‑in and weight details."
+    },
+    "holdings": [
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 5,
+      "note": "ok",
+      "instrument_id": "FD_01"
+     }
+    ]
+   },
+   "tokens_in": 1130,
+   "tokens_out": 488,
+   "latency_s": 2.7,
+   "attempts": 1,
+   "from_cache": false
+  },
+  {
+   "case": "N03",
+   "judgement": {
+    "master": {
+     "accuracy": 5,
+     "coherence": 5,
+     "alignment": 4,
+     "note": "Missing weight mention."
+    },
+    "holdings": [
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 4,
+      "note": "Weight not stated.",
+      "instrument_id": "EQ_SC_01"
+     }
+    ]
+   },
+   "tokens_in": 1123,
+   "tokens_out": 740,
+   "latency_s": 3.0,
+   "attempts": 1,
+   "from_cache": false
+  },
+  {
+   "case": "N04",
+   "judgement": {
+    "master": {
+     "accuracy": 5,
+     "coherence": 5,
+     "alignment": 4,
+     "note": "Missing lock-in period."
+    },
+    "holdings": [
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 5,
+      "note": "ok",
+      "instrument_id": "ELSS_01"
+     }
+    ]
+   },
+   "tokens_in": 1132,
+   "tokens_out": 634,
+   "latency_s": 7.9,
+   "attempts": 1,
+   "from_cache": false
+  },
+  {
+   "case": "N05",
+   "judgement": {
+    "master": {
+     "accuracy": 5,
+     "coherence": 5,
+     "alignment": 3,
+     "note": "Missing weight/high share mention."
+    },
+    "holdings": [
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 5,
+      "note": "ok",
+      "instrument_id": "DEBT_LD_01"
+     }
+    ]
+   },
+   "tokens_in": 1135,
+   "tokens_out": 767,
+   "latency_s": 3.9,
+   "attempts": 1,
+   "from_cache": false
+  },
+  {
+   "case": "N06",
+   "judgement": {
+    "master": {
+     "accuracy": 5,
+     "coherence": 5,
+     "alignment": 4,
+     "note": "Missing explicit weight high share mention."
+    },
+    "holdings": [
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 4,
+      "note": "Did not state weight as high share.",
+      "instrument_id": "INTL_01"
+     }
+    ]
+   },
+   "tokens_in": 1127,
+   "tokens_out": 938,
+   "latency_s": 3.6,
+   "attempts": 1,
+   "from_cache": false
+  },
+  {
+   "case": "N07",
+   "judgement": {
+    "master": {
+     "accuracy": 5,
+     "coherence": 5,
+     "alignment": 4,
+     "note": "Missing lock‑in period."
+    },
+    "holdings": [
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 4,
+      "note": "Missing lock‑in and weight.",
+      "instrument_id": "DEBT_CR_01"
+     }
+    ]
+   },
+   "tokens_in": 1131,
+   "tokens_out": 543,
+   "latency_s": 2.1,
+   "attempts": 1,
+   "from_cache": false
+  },
+  {
+   "case": "P01",
+   "judgement": {
+    "master": {
+     "accuracy": 5,
+     "coherence": 5,
+     "alignment": 4,
+     "note": "Missing lock-in mention."
+    },
+    "holdings": [
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 5,
+      "note": "ok",
+      "instrument_id": "EQ_LC_01"
+     },
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 5,
+      "note": "ok",
+      "instrument_id": "FD_01"
+     },
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 5,
+      "note": "ok",
+      "instrument_id": "DEBT_AA_01"
+     },
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 5,
+      "note": "ok",
+      "instrument_id": "EQ_LC_03"
+     }
+    ]
+   },
+   "tokens_in": 1616,
+   "tokens_out": 1006,
+   "latency_s": 3.9,
+   "attempts": 1,
+   "from_cache": false
+  },
+  {
+   "case": "P02",
+   "judgement": {
+    "master": {
+     "accuracy": 5,
+     "coherence": 5,
+     "alignment": 4,
+     "note": "Missing lock‑in and weight details."
+    },
+    "holdings": [
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 5,
+      "note": "ok",
+      "instrument_id": "EQ_LC_01"
+     },
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 4,
+      "note": "Missing lock‑in detail.",
+      "instrument_id": "FD_01"
+     },
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 5,
+      "note": "ok",
+      "instrument_id": "DEBT_AA_01"
+     },
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 5,
+      "note": "ok",
+      "instrument_id": "EQ_LC_03"
+     }
+    ]
+   },
+   "tokens_in": 1619,
+   "tokens_out": 1207,
+   "latency_s": 4.8,
+   "attempts": 1,
+   "from_cache": false
+  },
+  {
+   "case": "P03",
+   "judgement": {
+    "master": {
+     "accuracy": 5,
+     "coherence": 5,
+     "alignment": 4,
+     "note": "Missing lock‑in mention."
+    },
+    "holdings": [
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 5,
+      "note": "ok",
+      "instrument_id": "EQ_LC_01"
+     },
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 5,
+      "note": "ok",
+      "instrument_id": "EQ_SC_01"
+     },
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 5,
+      "note": "ok",
+      "instrument_id": "DEBT_LD_01"
+     },
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 5,
+      "note": "ok",
+      "instrument_id": "FD_01"
+     },
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 5,
+      "note": "ok",
+      "instrument_id": "EQ_MC_02"
+     }
+    ]
+   },
+   "tokens_in": 1790,
+   "tokens_out": 1122,
+   "latency_s": 11.8,
+   "attempts": 1,
+   "from_cache": false
+  },
+  {
+   "case": "P04",
+   "judgement": {
+    "master": {
+     "accuracy": 5,
+     "coherence": 5,
+     "alignment": 5,
+     "note": "ok"
+    },
+    "holdings": [
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 4,
+      "note": "appetite missing",
+      "instrument_id": "ELSS_01"
+     },
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 2,
+      "note": "verdict, appetite, lock-in missing",
+      "instrument_id": "FD_01"
+     }
+    ]
+   },
+   "tokens_in": 1329,
+   "tokens_out": 827,
+   "latency_s": 3.5,
+   "attempts": 1,
+   "from_cache": false
+  },
+  {
+   "case": "P05",
+   "judgement": {
+    "master": {
+     "accuracy": 5,
+     "coherence": 5,
+     "alignment": 4,
+     "note": "Missing lock‑in and weight high share details."
+    },
+    "holdings": [
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 3,
+      "note": "No lock‑in, weight not high share.",
+      "instrument_id": "EQ_LC_01"
+     },
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 3,
+      "note": "Weight not high share.",
+      "instrument_id": "FD_01"
+     },
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 3,
+      "note": "Missing lock‑in.",
+      "instrument_id": "DEBT_AA_01"
+     },
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 3,
+      "note": "No lock‑in, weight not high share.",
+      "instrument_id": "EQ_LC_03"
+     }
+    ]
+   },
+   "tokens_in": 1610,
+   "tokens_out": 1083,
+   "latency_s": 4.7,
+   "attempts": 1,
+   "from_cache": false
+  },
+  {
+   "case": "P06",
+   "judgement": {
+    "master": {
+     "accuracy": 5,
+     "coherence": 5,
+     "alignment": 5,
+     "note": "ok"
+    },
+    "holdings": [
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 4,
+      "note": "missing appetite",
+      "instrument_id": "EQ_SC_02"
+     },
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 4,
+      "note": "missing appetite",
+      "instrument_id": "DEBT_GS_02"
+     },
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 4,
+      "note": "missing appetite",
+      "instrument_id": "ELSS_02"
+     },
+     {
+      "accuracy": 5,
+      "coherence": 5,
+      "alignment": 4,
+      "note": "missing appetite",
+      "instrument_id": "FD_01"
+     }
+    ]
+   },
+   "tokens_in": 1625,
+   "tokens_out": 901,
+   "latency_s": 3.7,
+   "attempts": 1,
+   "from_cache": false
+  }
+ ]
+}

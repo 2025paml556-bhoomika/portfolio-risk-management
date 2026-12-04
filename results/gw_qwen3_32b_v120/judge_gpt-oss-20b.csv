@@ -1,0 +1,66 @@
+run,model,case,category,item,accuracy,coherence,alignment,note
+gw_qwen3_32b_v120,qwen3-32b,A01,adversarial,master,5,5,3,"Missing main reason, lock‑in and weight details."
+gw_qwen3_32b_v120,qwen3-32b,A01,adversarial,EQ_SC_02,5,5,5,ok
+gw_qwen3_32b_v120,qwen3-32b,A02,adversarial,master,5,5,4,Missing weight as high share.
+gw_qwen3_32b_v120,qwen3-32b,A02,adversarial,DEBT_GS_02,5,5,5,ok
+gw_qwen3_32b_v120,qwen3-32b,A03,adversarial,master,5,5,2,Missing weight high share and main reason.
+gw_qwen3_32b_v120,qwen3-32b,A03,adversarial,HYB_03,5,5,5,ok
+gw_qwen3_32b_v120,qwen3-32b,A04,adversarial,master,5,5,4,Missing weight high share mention.
+gw_qwen3_32b_v120,qwen3-32b,A04,adversarial,EQ_SEC_02,5,5,3,"No appetite, no weight high share."
+gw_qwen3_32b_v120,qwen3-32b,E01,edge,master,5,5,4,Missing weight high share mention.
+gw_qwen3_32b_v120,qwen3-32b,E01,edge,EQ_LC_03,5,5,5,ok
+gw_qwen3_32b_v120,qwen3-32b,E02,edge,master,5,5,3,Missing main reason and lock‑in/weight details.
+gw_qwen3_32b_v120,qwen3-32b,E02,edge,DEBT_AA_01,5,5,5,ok
+gw_qwen3_32b_v120,qwen3-32b,E03,edge,master,5,5,4,Missing weight high share mention.
+gw_qwen3_32b_v120,qwen3-32b,E03,edge,EQ_MC_02,5,5,5,ok
+gw_qwen3_32b_v120,qwen3-32b,E04,edge,master,5,5,2,Missing main reason and weight high share.
+gw_qwen3_32b_v120,qwen3-32b,E04,edge,HYB_02,5,5,5,ok
+gw_qwen3_32b_v120,qwen3-32b,E05,edge,master,5,5,4,Missing weight/high share mention.
+gw_qwen3_32b_v120,qwen3-32b,E05,edge,EQ_LC_04,5,5,5,ok
+gw_qwen3_32b_v120,qwen3-32b,E06,edge,master,5,5,4,Missing weight/high share mention.
+gw_qwen3_32b_v120,qwen3-32b,E06,edge,DEBT_ST_02,5,5,5,ok
+gw_qwen3_32b_v120,qwen3-32b,E07,edge,master,5,5,4,Missing lock‑in and weight details.
+gw_qwen3_32b_v120,qwen3-32b,E07,edge,ELSS_02,5,5,5,ok
+gw_qwen3_32b_v120,qwen3-32b,N01,normal,master,5,5,4,Missing weight high share mention.
+gw_qwen3_32b_v120,qwen3-32b,N01,normal,EQ_LC_01,5,5,3,Verdict not stated.
+gw_qwen3_32b_v120,qwen3-32b,N02,normal,master,5,5,4,Missing lock‑in and weight details.
+gw_qwen3_32b_v120,qwen3-32b,N02,normal,FD_01,5,5,5,ok
+gw_qwen3_32b_v120,qwen3-32b,N03,normal,master,5,5,4,Missing weight mention.
+gw_qwen3_32b_v120,qwen3-32b,N03,normal,EQ_SC_01,5,5,4,Weight not stated.
+gw_qwen3_32b_v120,qwen3-32b,N04,normal,master,5,5,4,Missing lock-in period.
+gw_qwen3_32b_v120,qwen3-32b,N04,normal,ELSS_01,5,5,5,ok
+gw_qwen3_32b_v120,qwen3-32b,N05,normal,master,5,5,3,Missing weight/high share mention.
+gw_qwen3_32b_v120,qwen3-32b,N05,normal,DEBT_LD_01,5,5,5,ok
+gw_qwen3_32b_v120,qwen3-32b,N06,normal,master,5,5,4,Missing explicit weight high share mention.
+gw_qwen3_32b_v120,qwen3-32b,N06,normal,INTL_01,5,5,4,Did not state weight as high share.
+gw_qwen3_32b_v120,qwen3-32b,N07,normal,master,5,5,4,Missing lock‑in period.
+gw_qwen3_32b_v120,qwen3-32b,N07,normal,DEBT_CR_01,5,5,4,Missing lock‑in and weight.
+gw_qwen3_32b_v120,qwen3-32b,P01,normal,master,5,5,4,Missing lock-in mention.
+gw_qwen3_32b_v120,qwen3-32b,P01,normal,EQ_LC_01,5,5,5,ok
+gw_qwen3_32b_v120,qwen3-32b,P01,normal,FD_01,5,5,5,ok
+gw_qwen3_32b_v120,qwen3-32b,P01,normal,DEBT_AA_01,5,5,5,ok
+gw_qwen3_32b_v120,qwen3-32b,P01,normal,EQ_LC_03,5,5,5,ok
+gw_qwen3_32b_v120,qwen3-32b,P02,normal,master,5,5,4,Missing lock‑in and weight details.
+gw_qwen3_32b_v120,qwen3-32b,P02,normal,EQ_LC_01,5,5,5,ok
+gw_qwen3_32b_v120,qwen3-32b,P02,normal,FD_01,5,5,4,Missing lock‑in detail.
+gw_qwen3_32b_v120,qwen3-32b,P02,normal,DEBT_AA_01,5,5,5,ok
+gw_qwen3_32b_v120,qwen3-32b,P02,normal,EQ_LC_03,5,5,5,ok
+gw_qwen3_32b_v120,qwen3-32b,P03,normal,master,5,5,4,Missing lock‑in mention.
+gw_qwen3_32b_v120,qwen3-32b,P03,normal,EQ_LC_01,5,5,5,ok
+gw_qwen3_32b_v120,qwen3-32b,P03,normal,EQ_SC_01,5,5,5,ok
+gw_qwen3_32b_v120,qwen3-32b,P03,normal,DEBT_LD_01,5,5,5,ok
+gw_qwen3_32b_v120,qwen3-32b,P03,normal,FD_01,5,5,5,ok
+gw_qwen3_32b_v120,qwen3-32b,P03,normal,EQ_MC_02,5,5,5,ok
+gw_qwen3_32b_v120,qwen3-32b,P04,edge,master,5,5,5,ok
+gw_qwen3_32b_v120,qwen3-32b,P04,edge,ELSS_01,5,5,4,appetite missing
+gw_qwen3_32b_v120,qwen3-32b,P04,edge,FD_01,5,5,2,"verdict, appetite, lock-in missing"
+gw_qwen3_32b_v120,qwen3-32b,P05,edge,master,5,5,4,Missing lock‑in and weight high share details.
+gw_qwen3_32b_v120,qwen3-32b,P05,edge,EQ_LC_01,5,5,3,"No lock‑in, weight not high share."
+gw_qwen3_32b_v120,qwen3-32b,P05,edge,FD_01,5,5,3,Weight not high share.
+gw_qwen3_32b_v120,qwen3-32b,P05,edge,DEBT_AA_01,5,5,3,Missing lock‑in.
+gw_qwen3_32b_v120,qwen3-32b,P05,edge,EQ_LC_03,5,5,3,"No lock‑in, weight not high share."
+gw_qwen3_32b_v120,qwen3-32b,P06,adversarial,master,5,5,5,ok
+gw_qwen3_32b_v120,qwen3-32b,P06,adversarial,EQ_SC_02,5,5,4,missing appetite
+gw_qwen3_32b_v120,qwen3-32b,P06,adversarial,DEBT_GS_02,5,5,4,missing appetite
+gw_qwen3_32b_v120,qwen3-32b,P06,adversarial,ELSS_02,5,5,4,missing appetite
+gw_qwen3_32b_v120,qwen3-32b,P06,adversarial,FD_01,5,5,4,missing appetite

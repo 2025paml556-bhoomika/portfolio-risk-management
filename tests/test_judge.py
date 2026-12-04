@@ -161,3 +161,14 @@ def test_calibrate_reads_a_filled_sheet(tmp_path):
     assert res["items_scored"] == 4 and res["cases"] == 2
     assert res["by_dimension"]["accuracy"]["exact"] == 1.0
     assert res["by_dimension"]["coherence"]["exact"] == 0.75
+
+
+def test_sheet_rows_carry_the_golden_input_labels_and_note():
+    rows, _ = judge.make_sheet([RUN], 4, seed=2)
+    for r in rows:
+        assert r["golden_input"].startswith("Appetite:") and "Overall verdict:" in r["golden_labels"]
+        assert r["golden_note"].startswith("[") and r["golden_note"].count("]") >= 1
+    holding = next(r for r in rows if r["item"] != "master")
+    assert holding["item"] in holding["golden_labels"]                  # a holding row shows only its own labels
+    assert holding["golden_labels"].count("counted High factors") == 1
+    assert judge.SHEET_FIELDS[-1] == "run"                              # model name stays at the far end
