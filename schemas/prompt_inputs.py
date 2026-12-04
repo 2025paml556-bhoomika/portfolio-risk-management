@@ -3,8 +3,10 @@
 Each class describes the variables that one prompt template takes. The YAML field `input_schema` names
 the class. The registry test checks that every few-shot example in the YAML passes its class.
 
-These classes are not called while the pipeline runs. Python builds every value itself (pipeline.py), so
-they document the contract and let the tests catch drift between a YAML file and the code.
+`Pipeline._call` (pipeline.py) validates the variables of every prompt against its class before it renders
+the prompt. A failure means a bug or bad data on our side. The pipeline makes no model call, tries no
+repair, and records the call with `input_valid=False`. The tests also check every few-shot example in the
+YAML files against its class, so a YAML file and the code cannot drift apart.
 """
 
 from typing import Literal

@@ -212,13 +212,16 @@ def _pct(values: list[float]) -> dict:
 def aggregate(scored: list[dict]) -> dict:
     cases = [s["case"] for s in scored]
     rows = [r for s in scored for r in s["holdings"]]
-    calls = [c for s in scored for c in s["calls"]]
+    # A call whose input failed the input schema never reached the model. It is not an output-validity case.
+    all_calls = [c for s in scored for c in s["calls"]]
+    calls = [c for c in all_calls if c.get("input_valid", True)]
     n = len(rows)
     out: dict = {}
 
     out["counts"] = {
         "cases": len(cases), "cases_crashed": sum(c["error"] is not None for c in cases), "holdings": n,
         "holdings_assessed": sum(r["assessed"] for r in rows),
+        "input_schema_failures": len(all_calls) - len(calls),
         "could_not_assess_by_step": dict(Counter(r["failed_step"] for r in rows if not r["assessed"])),
     }
 

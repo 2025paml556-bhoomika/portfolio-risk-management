@@ -72,7 +72,7 @@ All data is **synthetic**. It keeps the structure and rules of a typical investm
 | `owner` | The person who owns the prompt. |
 | `description` | One sentence about the job of the prompt. |
 | `task_type` | `classification`, `extraction`, `validation` or `summarisation`. |
-| `input_schema`, `output_schema` | Names of the Pydantic classes in `schemas/`. A test checks every few-shot input and output against them. |
+| `input_schema`, `output_schema` | Names of the Pydantic classes in `schemas/`. The pipeline checks the variables of every call against the input class. A test checks every few-shot input and output against both classes. |
 | `template` | Four parts: `system` (policy), `output_format` (contract), `task` (Jinja2 instruction) and `few_shots`. |
 | `model_variants` | Per-model `system_suffix` and `params`. |
 | `default_params` | `temperature` 0 and `seed` 42. A test checks them against `models/config.yaml` and `models/gateway.yaml`. Variant params win over these. |
@@ -80,7 +80,7 @@ All data is **synthetic**. It keeps the structure and rules of a typical investm
 | `created_at` | Date of the first commit of this version. It must equal the date of the last changelog entry. |
 
 The `changelog` dates come from the git history. The `owner` value is the git identity of this repository.
-The input schemas (`schemas/prompt_inputs.py`) document the contract of each prompt. The pipeline does not call them at run time.
+The input schemas (`schemas/prompt_inputs.py`) define the contract of each prompt. `Pipeline._call` validates the variables against the class named in the YAML before it renders the prompt. If the check fails, the pipeline makes no model call and tries no repair. It logs the call with `input_valid=false`. The evaluation counts these calls apart from output validity (`input_schema_failures`).
 
 The three gateway models use the base prompt. No model-specific variant is used in the reported runs.
 

@@ -14,7 +14,8 @@ Flow:
   ict. The LLM never does.
   5. P5 writes the master summary and one summary per holding.
 
-Every LLM reply is parsed and validated against its schema (fields, types, enums, lengths only). A reply that fails gets ONE
+Before each call, the variables are checked against the prompt's input schema (schemas/prompt_inputs.py).
+A failure makes no model call and no repair. Every LLM reply is parsed and validated against its schema (fields, types, enums, lengths only). A reply that fails gets ONE
 repair retry (the error is shown to the model). First-pass validity and after-repair validity are recorded
 separately in `CallRecord`, so the evaluation can report both.
 
@@ -36,6 +37,7 @@ from typing import Literal, Protocol
 
 from pydantic import BaseModel, ValidationError
 
+import schemas
 from logging_setup import setup_logging
 from models.client import ModelError, Reply
 from registry import registry as reg_mod
@@ -94,6 +96,7 @@ class CallRecord(BaseModel):
     tokens_out: int | None = None
     truncated: bool = False
     raw: str = ""                      # raw text of the last attempt
+    input_valid: bool = True           # False: the variables failed the input schema. No model call was made
 
 
 class HoldingResult(BaseModel):
@@ -183,6 +186,16 @@ def _validate(schema: type[BaseModel], text: str) -> tuple[BaseModel | None, str
         return None, "; ".join(parts)[:600]
 
 
+def _check_input(schema: type[BaseModel], variables: dict) -> str:
+    """Empty if the prompt variables pass the input schema. Otherwise the problems (loc + msg only)."""
+    try:
+        schema.model_validate(variables)
+    except ValidationError as exc:
+        parts = [f"{'.'.join(str(p) for p in e['loc']) or 'input'}: {e['msg']}" for e in exc.errors()[:5]]
+        return "; ".join(parts)[:600]
+    return ""
+
+
 def _repair_message(problem: str) -> str:
     return (f"Your reply was rejected. Problem: {problem}\n"
             "Return only the corrected JSON object, in the required format. No other text.")
@@ -233,6 +246,18 @@ class Pipeline:
               variables: dict) -> tuple[BaseModel | None, str]:
         """Returns (validated output or None, problem). Always appends one CallRecord."""
         prompt = self.registry.get(prompt_id, self.versions.get(prompt_id), self.model_key)
+        # Input contract: Python builds the variables, and the input schema named in the YAML checks them.
+        # A failure here is a bug or bad data on our side. No model call is made and no repair is tried.
+        in_problem = _check_input(getattr(schemas, prompt.spec.input_schema), variables)
+        if in_problem:
+            problem = f"input does not match {prompt.spec.input_schema}: {in_problem}"
+            log.error("%s: %s", f"{step} {instrument_id or '-'}", problem)
+            calls.append(CallRecord(
+                step=step, instrument_id=instrument_id, prompt_id=prompt_id, version=prompt.version,
+                attempts=0, first_pass_valid=False, valid=False, first_problem=problem, problem=problem,
+                input_valid=False,
+            ))
+            return None, problem
         rendered = prompt.render(variables)
         schema = getattr(outputs, prompt.spec.output_schema)
         messages = list(rendered.messages)

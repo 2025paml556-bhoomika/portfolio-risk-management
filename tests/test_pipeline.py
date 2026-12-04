@@ -386,3 +386,47 @@ def test_liquidity_without_a_lock_in_is_left_to_the_model(registry):
     script = happy("DEBT_CR_01", P3=[p3(liquidity="High")])
     result, _ = run(script, registry, request("DEBT_CR_01", appetite="Aggressive"))
     assert result.holdings[0].risk_factors.levels()[Factor.LIQUIDITY] is Level.HIGH
+
+
+# ---- input schema check (runs before every model call) ----------------------------------------
+def _pipeline(registry):
+    stub = StubClient(happy("EQ_LC_01"))
+    return Pipeline(stub, registry=registry), stub
+
+
+def test_bad_prompt_input_makes_no_model_call_and_no_repair(registry):
+    pipe, stub = _pipeline(registry)
+    calls: list = []
+    parsed, problem = pipe._call(calls, "P3", "EQ_LC_01", "risk_factor_classifier",
+                                 {"profile": {"instrument_id": "x"}, "weight_pct": 150})
+    assert parsed is None
+    assert problem.startswith("input does not match ClassifierInput")
+    assert stub.calls == []
+    assert len(calls) == 1
+    assert calls[0].input_valid is False and calls[0].attempts == 0
+    assert calls[0].valid is False and calls[0].first_pass_valid is False
+
+
+def test_input_schema_rejects_an_unknown_variable(registry):
+    pipe, stub = _pipeline(registry)
+    calls: list = []
+    parsed, problem = pipe._call(calls, "P1", "EQ_LC_01", "holding_text_checker",
+                                 {"instrument_name": "A fund", "factsheet_text": "text", "extra": 1})
+    assert parsed is None and "extra" in problem
+    assert stub.calls == []
+
+
+def test_valid_prompt_input_still_reaches_the_model(registry):
+    pipe, stub = _pipeline(registry)
+    calls: list = []
+    parsed, _ = pipe._call(calls, "P1", "EQ_LC_01", "holding_text_checker",
+                           {"instrument_name": "A fund", "factsheet_text": "text"})
+    assert parsed is not None and stub.steps() == ["P1"]
+    assert calls[0].input_valid is True
+
+
+def test_every_prompt_input_built_by_the_pipeline_passes_its_schema(registry):
+    result, _ = run(happy("EQ_LC_01"), registry)
+    assert result.status == "ok"
+    assert all(c.input_valid for c in result.calls)
+    assert len(result.calls) == 5
