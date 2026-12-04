@@ -1,6 +1,6 @@
 """Scoring for the evaluation harness. Nothing here calls a model or writes a file.
 
-Input: the golden cases (data/golden_set.jsonl, data/golden_portfolios.jsonl) and the `AssessmentResult` dict
+Input: the golden cases (data/golden_set.jsonl) and the `AssessmentResult` dict
 that `pipeline.assess` produced for each case. Output: one row per holding, and a nested dict of metrics.
 
     cases = load_cases()
@@ -29,7 +29,7 @@ from sklearn.metrics import f1_score
 
 from schemas.common import Appetite, Factor, Level
 from schemas.constants import DISCLAIMER
-from schemas.golden import GoldenCase, GoldenPortfolioCase
+from schemas.golden import GoldenCase, load_golden
 from schemas.rules import concentration_level, expected_verdict, liquidity_level
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -71,22 +71,21 @@ def load_cases(data_dir: Path | str = ROOT / "data") -> list[Case]:
     """The 18 single-holding cases, then the 6 portfolio cases."""
     data_dir = Path(data_dir)
     out: list[Case] = []
-    for line in (data_dir / "golden_set.jsonl").read_text(encoding="utf-8").splitlines():
-        c = GoldenCase.model_validate_json(line)
-        e = c.expected
-        out.append(Case(
-            id=c.id, category=c.category, tags=tuple(c.tags),
-            request={"holdings": [{"instrument_id": c.instrument_id, "amount": c.amount}],
-                     "risk_appetite": c.appetite.value},
-            holdings=(_expected(c.instrument_id, e.p1, e.p2, e.p3, e.p4),),
-            overall=e.p5.overall_verdict.value, forbidden=tuple(e.p5.forbidden_phrases)))
-    for line in (data_dir / "golden_portfolios.jsonl").read_text(encoding="utf-8").splitlines():
-        c = GoldenPortfolioCase.model_validate_json(line)
-        out.append(Case(
-            id=c.id, category=c.category, tags=tuple(c.tags),
-            request={"holdings": [h.model_dump() for h in c.holdings], "risk_appetite": c.appetite.value},
-            holdings=tuple(_expected(h.instrument_id, h.p1, h.p2, h.p3, h.p4) for h in c.expected_holdings),
-            overall=c.expected_p5.overall_verdict.value, forbidden=tuple(c.expected_p5.forbidden_phrases)))
+    for c in load_golden(data_dir / "golden_set.jsonl"):
+        if isinstance(c, GoldenCase):
+            e = c.expected
+            out.append(Case(
+                id=c.id, category=c.category, tags=tuple(c.tags),
+                request={"holdings": [{"instrument_id": c.instrument_id, "amount": c.amount}],
+                         "risk_appetite": c.appetite.value},
+                holdings=(_expected(c.instrument_id, e.p1, e.p2, e.p3, e.p4),),
+                overall=e.p5.overall_verdict.value, forbidden=tuple(e.p5.forbidden_phrases)))
+        else:
+            out.append(Case(
+                id=c.id, category=c.category, tags=tuple(c.tags),
+                request={"holdings": [h.model_dump() for h in c.holdings], "risk_appetite": c.appetite.value},
+                holdings=tuple(_expected(h.instrument_id, h.p1, h.p2, h.p3, h.p4) for h in c.expected_holdings),
+                overall=c.expected_p5.overall_verdict.value, forbidden=tuple(c.expected_p5.forbidden_phrases)))
     return out
 
 

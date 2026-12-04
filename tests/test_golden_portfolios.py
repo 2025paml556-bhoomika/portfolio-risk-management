@@ -1,4 +1,4 @@
-"""Checks on data/golden_portfolios.jsonl (multi-holding golden cases). No model is called.
+"""Checks on the multi-holding cases of data/golden_set.jsonl (kind "portfolio"). No model is called.
 
 Same idea as test_golden.py: the labels were written by hand, and these tests compare them with the Python
 rule code and the data files, so a typo or an edited factsheet shows up here.
@@ -13,13 +13,12 @@ import pytest
 
 from schemas import constants
 from schemas.common import Appetite, Factor, Level, Verdict
-from schemas.golden import GoldenPortfolioCase
+from schemas.golden import GoldenPortfolioCase, load_golden
 from schemas.inputs import PortfolioRequest
 from schemas.rules import concentration_level, expected_verdict, liquidity_level, overall_verdict
 
 ROOT = Path(__file__).resolve().parent.parent
-CASES = [GoldenPortfolioCase.model_validate_json(line)
-         for line in (ROOT / "data" / "golden_portfolios.jsonl").read_text().splitlines()]
+CASES = [c for c in load_golden() if isinstance(c, GoldenPortfolioCase)]
 MASTER = {m["id"]: m for m in json.loads((ROOT / "data" / "instrument_master.json").read_text())}
 ids = [c.id for c in CASES]
 

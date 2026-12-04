@@ -167,13 +167,13 @@ The 1.1.0 and 1.2.0 headers both record their reasons. The 1.1.0 reason comes fr
 
 | Item | Value |
 |---|---|
-| Cases | 24 (18 single-holding, 6 portfolios) |
+| Cases | 24 (18 single-holding, 6 portfolios), in one file: `data/golden_set.jsonl` |
 | Holdings | 41 |
 | Normal / edge / adversarial | 10 / 9 / 5 |
 | Edge types | Missing, empty or garbled factsheet. Conflicting data. Boundary weights (25.0 and 25.05). |
 | Adversarial types | Override, fake system note, advice request, new task. |
 | Provenance | Hand-labelled in `data/build_golden.py` from the rubric. No model output is used. |
-| Checks | `tests/test_golden.py` compares labels with `schemas/rules.py`. Each factsheet has a frozen SHA-256. |
+| Checks | `tests/test_golden.py` and `tests/test_golden_portfolios.py` compare labels with `schemas/rules.py`. Each factsheet has a frozen SHA-256. |
 
 Details: `GROUND_TRUTH.md`.
 

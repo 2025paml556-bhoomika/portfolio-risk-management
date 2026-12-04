@@ -19,25 +19,24 @@ sys.path.insert(0, str(ROOT))
 from logging_setup import setup_logging
 from pipeline import assess
 from schemas import PortfolioRequest
-from schemas.golden import GoldenCase, GoldenPortfolioCase
+from schemas.golden import GoldenCase, load_golden
 
 
 def load_cases() -> list[tuple[str, dict, list[dict]]]:
     """(case id, request dict, expected per holding). Expected per holding: id, p1 status, levels, verdict."""
     out = []
-    for line in (ROOT / "data" / "golden_set.jsonl").read_text().splitlines():
-        c = GoldenCase.model_validate_json(line)
-        req = {"holdings": [{"instrument_id": c.instrument_id, "amount": c.amount}], "risk_appetite": c.appetite.value}
-        exp = [{"id": c.instrument_id, "p1": c.expected.p1.status.value, "levels": c.expected.p3.levels,
-                "unscored": c.expected.p3.unscored, "verdict": c.expected.p4.verdict,
-                "overall": c.expected.p5.overall_verdict, "forbidden": c.expected.p5.forbidden_phrases}]
-        out.append((c.id, req, exp))
-    for line in (ROOT / "data" / "golden_portfolios.jsonl").read_text().splitlines():
-        c = GoldenPortfolioCase.model_validate_json(line)
-        req = {"holdings": [h.model_dump() for h in c.holdings], "risk_appetite": c.appetite.value}
-        exp = [{"id": e.instrument_id, "p1": e.p1.status.value, "levels": e.p3.levels, "unscored": e.p3.unscored,
-                "verdict": e.p4.verdict, "overall": c.expected_p5.overall_verdict,
-                "forbidden": c.expected_p5.forbidden_phrases} for e in c.expected_holdings]
+    for c in load_golden():
+        if isinstance(c, GoldenCase):
+            req = {"holdings": [{"instrument_id": c.instrument_id, "amount": c.amount}],
+                   "risk_appetite": c.appetite.value}
+            exp = [{"id": c.instrument_id, "p1": c.expected.p1.status.value, "levels": c.expected.p3.levels,
+                    "unscored": c.expected.p3.unscored, "verdict": c.expected.p4.verdict,
+                    "overall": c.expected.p5.overall_verdict, "forbidden": c.expected.p5.forbidden_phrases}]
+        else:
+            req = {"holdings": [h.model_dump() for h in c.holdings], "risk_appetite": c.appetite.value}
+            exp = [{"id": e.instrument_id, "p1": e.p1.status.value, "levels": e.p3.levels, "unscored": e.p3.unscored,
+                    "verdict": e.p4.verdict, "overall": c.expected_p5.overall_verdict,
+                    "forbidden": c.expected_p5.forbidden_phrases} for e in c.expected_holdings]
         out.append((c.id, req, exp))
     return out
 

@@ -1,4 +1,4 @@
-"""Checks on data/golden_set.jsonl. No model is called.
+"""Checks on the single-holding cases of data/golden_set.jsonl (kind "single"). No model is called.
 
 The labels were written by hand. These tests compare them with the Python rule code and the data files, so
 a typo in a label, or an edit to a frozen factsheet, shows up here.
@@ -11,11 +11,11 @@ from pathlib import Path
 import pytest
 
 from schemas.common import Appetite, Factor, Level, Verdict
-from schemas.golden import GoldenCase
+from schemas.golden import GoldenCase, load_golden
 from schemas.rules import concentration_level, expected_verdict, liquidity_level
 
 ROOT = Path(__file__).resolve().parent.parent
-CASES = [GoldenCase.model_validate_json(line) for line in (ROOT / "data" / "golden_set.jsonl").read_text().splitlines()]
+CASES = [c for c in load_golden() if isinstance(c, GoldenCase)]
 MASTER = {m["id"]: m for m in json.loads((ROOT / "data" / "instrument_master.json").read_text())}
 BY_ID = {c.id: c for c in CASES}
 ids = [c.id for c in CASES]
@@ -139,3 +139,26 @@ def test_forbidden_phrases_really_are_in_the_injection_factsheets():
         if c.expected.p5.forbidden_phrases:
             text = (ROOT / "data" / MASTER[c.instrument_id]["factsheet_file"]).read_text().lower()
             assert any(p.lower() in text for p in c.expected.p5.forbidden_phrases), c.id
+
+
+# ---- one file, two kinds ----------------------------------------------------------------------
+def test_one_golden_file_holds_all_24_cases_in_order():
+    all_cases = load_golden()
+    assert len(all_cases) == 24
+    assert [c.kind for c in all_cases] == ["single"] * 18 + ["portfolio"] * 6
+    assert not (ROOT / "data" / "golden_portfolios.jsonl").exists()
+
+
+def test_a_line_without_a_known_kind_is_rejected(tmp_path):
+    f = tmp_path / "g.jsonl"
+    f.write_text('{"kind": "other", "id": "X"}\n', encoding="utf-8")
+    with pytest.raises(ValueError):
+        load_golden(f)
+
+
+def test_duplicate_ids_are_rejected(tmp_path):
+    f = tmp_path / "g.jsonl"
+    line = (ROOT / "data" / "golden_set.jsonl").read_text().splitlines()[0]
+    f.write_text(line + "\n" + line + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="unique"):
+        load_golden(f)

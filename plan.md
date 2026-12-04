@@ -145,7 +145,7 @@ report.pdf  (8 pages at most)
 - [x] `GROUND_TRUTH.md`, single-holding `sample_portfolios.json`, and the FastAPI page.
 - [x] API tests with a stubbed LLM: a bad request returns 422 with no LLM call, and a good request returns a result.
 - [x] **Phase 2:** `MAX_HOLDINGS` raised to 6, overall verdict for many holdings (worst holding verdict, decided in `design.md` section 6), and the mixed sample portfolios (4 portfolios of 5 holdings).
-- [x] **Phase 2:** 6 multi-holding golden cases in `data/golden_portfolios.jsonl` (24 cases in total with the 18 single-holding ones), with `tests/test_golden_portfolios.py`.
+- [x] **Phase 2:** 6 multi-holding golden cases (`kind` = "portfolio"), in the same file `data/golden_set.jsonl` (24 cases in total with the 18 single-holding ones), with `tests/test_golden_portfolios.py`.
 - [ ] **Phase 2 (not started, by decision):** run holdings concurrently. Holdings run one after another for now.
 - *Done when:* Phase 1: you can pick an appetite, click Assess and see a result card for one holding. Phase 2: the same works for a multi-holding portfolio.
 

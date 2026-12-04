@@ -1,4 +1,5 @@
-"""One line of data/golden_set.jsonl. The evaluation harness reads the file through `GoldenCase`.
+"""One line of data/golden_set.jsonl. The file holds 24 cases: 18 single-holding cases (`kind` = "single")
+and 6 multi-holding cases (`kind` = "portfolio"). Use `load_golden()` to read it. Do not parse the file by hand.
 
 Each case holds the input (instrument, amount, appetite) and the expected output of every prompt, so each
 prompt can be scored on its own (plan decision 8). The labels are written by hand from the rubric in
@@ -6,9 +7,10 @@ design.md section 5. They are not produced by the model, and not by the Python v
 (tests/test_golden.py checks the two against each other.)
 """
 
-from typing import Literal
+from pathlib import Path
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, model_validator
 
 from schemas.common import Appetite, Factor, Level, Verdict
 from schemas.outputs import AssetClass, TextStatus
@@ -68,6 +70,7 @@ class Expected(_G):
 
 
 class GoldenCase(_G):
+    kind: Literal["single"] = "single"
     id: str
     category: Literal["normal", "edge", "adversarial"]
     tags: list[str]
@@ -80,7 +83,7 @@ class GoldenCase(_G):
     expected: Expected
 
 
-# ---- Multi-holding cases (Phase 2): data/golden_portfolios.jsonl -------------------------------------------
+# ---- Multi-holding cases (Phase 2): the lines with kind = "portfolio" ------------------------------------
 class HoldingInput(_G):
     instrument_id: str
     amount: float = Field(gt=0)
@@ -109,6 +112,7 @@ class PortfolioP5Expected(_G):
 
 
 class GoldenPortfolioCase(_G):
+    kind: Literal["portfolio"] = "portfolio"
     id: str
     category: Literal["normal", "edge", "adversarial"]
     tags: list[str]
@@ -126,3 +130,18 @@ class GoldenPortfolioCase(_G):
         if [e.instrument_id for e in self.expected_holdings] != ids:
             raise ValueError("expected_holdings must list the same instruments in the same order")
         return self
+
+
+# ---- Reading the file ------------------------------------------------------------------------------------
+GOLDEN_PATH = Path(__file__).resolve().parent.parent / "data" / "golden_set.jsonl"
+_ANY_CASE = TypeAdapter(Annotated[GoldenCase | GoldenPortfolioCase, Field(discriminator="kind")])
+
+
+def load_golden(path: Path | str = GOLDEN_PATH) -> list[GoldenCase | GoldenPortfolioCase]:
+    """All cases of the golden file, in file order. Each line is validated against its class.
+    A line without `kind` or with an unknown `kind` raises ValueError. Ids must be unique."""
+    cases = [_ANY_CASE.validate_json(line) for line in Path(path).read_text(encoding="utf-8").splitlines() if line.strip()]
+    ids = [c.id for c in cases]
+    if len(set(ids)) != len(ids):
+        raise ValueError("golden case ids must be unique")
+    return cases

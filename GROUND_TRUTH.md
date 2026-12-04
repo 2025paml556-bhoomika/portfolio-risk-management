@@ -96,7 +96,7 @@ macro-F1 next to accuracy for that reason. Aggressive has one case, and Conserva
 by design. Aggressive Caution needs 3 counted High factors, and no single instrument in the data has more than 2
 (ELSS), so it cannot be tested with one holding. Portfolio case P04 covers it (concentration counts, so ELSS has three Highs). Moderate Mismatch has one single-holding case.
 
-## 4b. The 6 multi-holding cases (`data/golden_portfolios.jsonl`)
+## 4b. The 6 multi-holding cases (`data/golden_set.jsonl`, lines with `kind` = "portfolio")
 
 With two or more holdings concentration **counts** toward the verdict. The overall verdict is the worst holding verdict
 (`design.md` section 6). Levels and verdicts are hand-written in `data/build_golden.py`. `tests/test_golden_portfolios.py`

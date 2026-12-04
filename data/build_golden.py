@@ -1,5 +1,5 @@
-"""Build data/golden_set.jsonl (18 single-holding cases, Phase 1) and data/golden_portfolios.jsonl (6 multi-holding
-cases, Phase 2).
+"""Build data/golden_set.jsonl. It holds 24 cases in one file: 18 single-holding cases (Phase 1, kind "single")
+and 6 multi-holding cases (Phase 2, kind "portfolio").
 
 Run:  uv run python data/build_golden.py
 
@@ -146,7 +146,7 @@ def build() -> list[dict]:
 
 # ---- Multi-holding cases (Phase 2) ----------------------------------------------------------------------
 # With 2 or more holdings concentration COUNTS toward the verdict (design.md section 6). The concentration level
-# and each holding verdict are written by hand here. tests/test_golden_portfolios.py checks them against Python.
+# and each holding verdict are written by hand here. tests/test_golden.py checks them against Python.
 # Overall verdict = the worst holding verdict (design.md section 6, decided and closed).
 # holding: (instrument, amount, concentration level, verdict)
 PORTFOLIOS = [
@@ -231,18 +231,16 @@ def build_portfolios() -> list[dict]:
 
 def main() -> None:
     rows = build()
+    prows = build_portfolios()
     for r in rows:
         GoldenCase.model_validate(r)          # fail here, not in the harness
-    out = ROOT / "data" / "golden_set.jsonl"
-    out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
-    print(f"wrote {len(rows)} cases to {out}")
-
-    prows = build_portfolios()
     for r in prows:
         GoldenPortfolioCase.model_validate(r)
-    pout = ROOT / "data" / "golden_portfolios.jsonl"
-    pout.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in prows), encoding="utf-8")
-    print(f"wrote {len(prows)} portfolio cases to {pout}")
+    out = ROOT / "data" / "golden_set.jsonl"
+    # One file. The single-holding cases come first, then the portfolio cases. The order is part of the contract.
+    lines = [{"kind": "single", **r} for r in rows] + [{"kind": "portfolio", **r} for r in prows]
+    out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in lines), encoding="utf-8")
+    print(f"wrote {len(rows)} single and {len(prows)} portfolio cases to {out}")
 
 
 if __name__ == "__main__":
