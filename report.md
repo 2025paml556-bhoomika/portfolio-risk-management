@@ -62,7 +62,25 @@ All data is **synthetic**. It keeps the structure and rules of a typical investm
 | API | `load()`, `list()`, `get(id, version, model)`, `render(vars)` in `registry/registry.py` |
 | Validation | At load time. A typo fails at start-up, not during a run. |
 | Versioning | Semantic version. Old versions stay in the folder. `evaluate.py --prompt-version` pins one. |
-| Model variants | An optional `variants` block per model adds `system_suffix` and `params`. A model with no variant gets the base prompt. |
+| Model variants | An optional `model_variants` entry per model adds `system_suffix` and `params`. A model with no entry gets the base prompt. |
+
+**Metadata fields.** Every YAML file has all 12 required fields. The loader rejects a file that lacks one.
+
+| Field | Content |
+|---|---|
+| `id`, `version` | Snake-case name and semantic version. The file name must match both. |
+| `owner` | The person who owns the prompt. |
+| `description` | One sentence about the job of the prompt. |
+| `task_type` | `classification`, `extraction`, `validation` or `summarisation`. |
+| `input_schema`, `output_schema` | Names of the Pydantic classes in `schemas/`. A test checks every few-shot input and output against them. |
+| `template` | Four parts: `system` (policy), `output_format` (contract), `task` (Jinja2 instruction) and `few_shots`. |
+| `model_variants` | Per-model `system_suffix` and `params`. |
+| `default_params` | `temperature` 0 and `seed` 42. A test checks them against `models/config.yaml` and `models/gateway.yaml`. Variant params win over these. |
+| `changelog` | One entry per version, oldest first. Each entry has version, date and change. The last entry is the file's own version. |
+| `created_at` | Date of the first commit of this version. It must equal the date of the last changelog entry. |
+
+The `changelog` dates come from the git history. The `owner` value is the git identity of this repository.
+The input schemas (`schemas/prompt_inputs.py`) document the contract of each prompt. The pipeline does not call them at run time.
 
 The three gateway models use the base prompt. No model-specific variant is used in the reported runs.
 
@@ -307,7 +325,7 @@ Only one of Y's 8 P3 errors changed a verdict (case E05). The cost of moving is 
 **Prompt-variant changes required**
 
 - **P3, P4, P1, P2, P5:** No change is required by the data. Pin P3 and P4 at 1.2.0.
-- **P3 for gpt-oss-20b:** Add a `variants` entry only if shadow mode confirms the error pattern. The proposed `system_suffix` says "Rate market for every debt fund. Do not return `unknown`." The pattern is 4 of 8 Y errors.
+- **P3 for gpt-oss-20b:** Add a `model_variants` entry only if shadow mode confirms the error pattern. The proposed `system_suffix` says "Rate market for every debt fund. Do not return `unknown`." The pattern is 4 of 8 Y errors.
 - **Reasoning tokens:** Keep `max_tokens` at 4,096 or higher for Y. Y spends output tokens on reasoning before the JSON.
 
 **Regression gates** (all must pass on the golden set)
@@ -386,7 +404,7 @@ Run each model 3 times from the start. Then every table would show a spread and 
   - **Tool:** Cursor. Model: Claude Sonnet 5.5.
   - **Used for:** Boilerplate code. This covers the FastAPI app, the Pydantic schema scaffolding, the registry loader, the test scaffolding, the evaluation scripts, and formatting of this report.
   - **My own work:** The use case, the risk rubric, the business rules, the analysis and the recommendations.
-  - **Checks:** I read and ran all generated code. All 500 tests pass. Every number in this report comes from files in `results/`. I checked the numbers against those files.
+  - **Checks:** I read and ran all generated code. All 531 tests pass. Every number in this report comes from files in `results/`. I checked the numbers against those files.
   - **Not done:** No golden-set case or label was copied from another student or from a model output (section 3.1).
 - **Data:** Synthetic only. See section 1.5.
 - **Models:** All three models are open-weight. The gateway serves the full deepseek-r1 model, not a distill.

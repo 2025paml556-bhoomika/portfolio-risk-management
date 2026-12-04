@@ -7,9 +7,17 @@ from schemas.outputs import (
     RiskFactors,
     TextCheck,
 )
+from schemas.prompt_inputs import (
+    ClassifierInput,
+    MismatchInput,
+    ProfilerInput,
+    SummaryInput,
+    TextCheckInput,
+)
 
 __all__ = [
-    "Appetite", "EnrichedHolding", "Factor", "Holding", "InstrumentMaster", "InstrumentProfile", "Level",
-    "MismatchResult", "PortfolioRequest", "PortfolioSummary", "RiskFactors", "TextCheck",
-    "Verdict",
+    "Appetite", "ClassifierInput", "EnrichedHolding", "Factor", "Holding", "InstrumentMaster",
+    "InstrumentProfile", "Level",
+    "MismatchInput", "MismatchResult", "PortfolioRequest", "PortfolioSummary", "ProfilerInput", "RiskFactors",
+    "SummaryInput", "TextCheck", "TextCheckInput", "Verdict",
 ]

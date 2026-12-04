@@ -55,6 +55,126 @@ def test_every_output_schema_exists(reg):
         assert hasattr(schemas, info.output_schema), info.output_schema
 
 
+# ---- metadata (the 12 required fields) -------------------------------------------------------
+REQUIRED_FIELDS = ["id", "version", "owner", "description", "task_type", "input_schema", "output_schema",
+                   "template", "model_variants", "default_params", "changelog", "created_at"]
+
+
+def _yaml_files():
+    return sorted(PROMPT_DIR.glob("*.yaml"))
+
+
+@pytest.mark.parametrize("path", _yaml_files(), ids=lambda p: p.name)
+def test_every_file_has_all_twelve_required_fields(path):
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    assert [k for k in REQUIRED_FIELDS if k not in data] == []
+    assert set(data["template"]) == {"system", "output_format", "task", "few_shots"}   # the four template parts
+    assert data["owner"].strip() and data["default_params"]
+
+
+def test_metadata_is_exposed_by_list(reg):
+    for info in reg.list():
+        assert info.owner and info.input_schema and info.task_type
+        assert info.created_at.year >= 2026
+
+
+def test_every_input_schema_exists_and_accepts_every_few_shot(reg):
+    for info in reg.list():
+        cls = getattr(schemas, info.input_schema)
+        for i, shot in enumerate(reg.get(info.id, info.version).spec.few_shots):
+            try:
+                cls.model_validate(shot.vars)
+            except Exception as exc:                                # noqa: BLE001
+                pytest.fail(f"{info.id} {info.version} few-shot {i} ({shot.note}): {exc}")
+
+
+def test_input_schema_rejects_bad_values():
+    from pydantic import ValidationError
+    with pytest.raises(ValidationError):
+        schemas.MismatchInput.model_validate({"appetite": "Reckless", "n_holdings": 1, "counted_levels": {},
+                                              "reported_only_levels": {}})
+    with pytest.raises(ValidationError, match="counted and reported only"):
+        schemas.MismatchInput.model_validate({
+            "appetite": "Moderate", "n_holdings": 2, "counted_levels": {"market": "Low"},
+            "reported_only_levels": {"market": "High"}})
+    with pytest.raises(ValidationError, match="disclaimer"):
+        schemas.SummaryInput.model_validate({
+            "appetite": "Moderate", "overall_verdict": "Match", "disclaimer": "Trust me.",
+            "holdings": [{"instrument_id": "A", "name": "A", "weight_pct": 100, "lock_in_years": 0,
+                          "verdict": "Match", "high_factors": [], "reasons": ["ok"]}]})
+    with pytest.raises(ValidationError):
+        schemas.ClassifierInput.model_validate({"profile": {}, "weight_pct": 10})
+
+
+def test_changelog_lists_every_version_and_ends_at_this_one(reg):
+    for pid in reg.ids():
+        versions = reg.versions(pid)
+        for v in versions:
+            spec = reg.get(pid, v).spec
+            assert [e.version for e in spec.changelog] == versions[: versions.index(v) + 1]
+            assert spec.created_at == spec.changelog[-1].date
+
+
+def test_default_params_match_the_model_settings(reg):
+    """The prompt defaults must equal the temperature and seed that models/*.yaml really send."""
+    for name in ("config.yaml", "gateway.yaml"):
+        cfg = yaml.safe_load((PROMPT_DIR.parents[1] / "models" / name).read_text(encoding="utf-8"))["defaults"]
+        for info in reg.list():
+            spec = reg.get(info.id, info.version).spec
+            assert spec.default_params["temperature"] == cfg["temperature"], (name, info.id)
+            assert spec.default_params["seed"] == cfg["seed"], (name, info.id)
+
+
+def test_variant_params_win_over_default_params(reg):
+    p = reg.get("risk_factor_classifier", "1.2.0", "qwen3-4b")
+    assert p.params["max_tokens"] == 700 and p.params["temperature"] == 0
+
+
+@pytest.mark.parametrize("field", REQUIRED_FIELDS)
+def test_load_rejects_a_file_missing_a_required_field(tmp_path, field):
+    d = _copy_dir(tmp_path)
+    p = d / "holding_text_checker_v1.0.0.yaml"
+    data = yaml.safe_load(p.read_text())
+    del data[field]
+    p.write_text(yaml.safe_dump(data))
+    with pytest.raises(PromptFileError, match=field):
+        load(d)
+
+
+def _edit(tmp_path, change):
+    d = _copy_dir(tmp_path)
+    p = d / "risk_factor_classifier_v1.1.0.yaml"
+    data = yaml.safe_load(p.read_text())
+    change(data)
+    p.write_text(yaml.safe_dump(data))
+    return d
+
+
+def test_load_rejects_changelog_that_does_not_end_at_this_version(tmp_path):
+    d = _edit(tmp_path, lambda data: data["changelog"].pop())
+    with pytest.raises(PromptFileError, match="last changelog entry"):
+        load(d)
+
+
+def test_load_rejects_created_at_that_differs_from_the_last_changelog_date(tmp_path):
+    d = _edit(tmp_path, lambda data: data.update(created_at="2020-01-01"))
+    with pytest.raises(PromptFileError, match="created_at"):
+        load(d)
+
+
+def test_load_rejects_unordered_changelog(tmp_path):
+    d = _edit(tmp_path, lambda data: data["changelog"].reverse())
+    with pytest.raises(PromptFileError, match="oldest first"):
+        load(d)
+
+
+def test_load_rejects_unknown_task_type_and_empty_owner(tmp_path):
+    with pytest.raises(PromptFileError, match="task_type"):
+        load(_edit(tmp_path / "a", lambda data: data.update(task_type="chat")))
+    with pytest.raises(PromptFileError, match="owner"):
+        load(_edit(tmp_path / "b", lambda data: data.update(owner="")))
+
+
 # ---- get -------------------------------------------------------------------------------------
 def test_get_exact_version(reg):
     assert reg.get("risk_factor_classifier", "1.0.0").version == "1.0.0"
@@ -83,6 +203,7 @@ def test_versions_sorted_numerically_not_as_text(tmp_path):
     data = yaml.safe_load(src.read_text())
     for v in ("1.2.0", "1.10.0", "1.9.0"):
         data["version"] = v
+        data["changelog"] = [{**data["changelog"][-1], "version": v}]   # the last entry must be this version
         (tmp_path / f"holding_text_checker_v{v}.yaml").write_text(yaml.safe_dump(data))
     assert load(tmp_path).versions("holding_text_checker") == ["1.2.0", "1.9.0", "1.10.0"]
 
@@ -93,7 +214,8 @@ def test_model_variant_applies_suffix_and_params(reg):
     qwen = reg.get("holding_text_checker", "1.0.0", "qwen3-4b")
     other = reg.get("holding_text_checker", "1.0.0", "some-other-model")
     assert qwen.system_text.endswith("/no_think") and "/no_think" not in plain.system_text
-    assert qwen.params["max_tokens"] > 0 and plain.params == {} and other.params == {}
+    assert qwen.params["max_tokens"] > 0 and "max_tokens" not in plain.params and "max_tokens" not in other.params
+    assert plain.params == other.params == plain.spec.default_params   # no variant: the defaults only
     assert other.system_text == plain.system_text   # no variant for that model: base prompt
 
 
@@ -109,7 +231,7 @@ def test_render_shape_and_content(reg):
     for m in out.messages:
         if m["role"] == "assistant":
             json.loads(m["content"])            # every few-shot answer is valid JSON
-    assert out.params == {"max_tokens": 300}
+    assert out.params == {"temperature": 0, "seed": 42, "max_tokens": 300}   # default_params, then the variant's
 
 
 def test_render_none_factsheet_does_not_crash(reg):
@@ -237,7 +359,7 @@ def test_load_rejects_few_shot_with_wrong_vars(tmp_path):
     d = _copy_dir(tmp_path)
     p = d / "holding_text_checker_v1.0.0.yaml"
     data = yaml.safe_load(p.read_text())
-    del data["few_shots"][0]["vars"]["instrument_name"]
+    del data["template"]["few_shots"][0]["vars"]["instrument_name"]
     p.write_text(yaml.safe_dump(data))
     with pytest.raises(PromptFileError, match="few_shots"):
         load(d)
@@ -282,7 +404,7 @@ def test_few_shot_outputs_match_the_schemas():
         for i, shot in enumerate(reg.get(info.id, info.version).spec.few_shots):
             try:
                 cls.model_validate(shot.output)
-            except Exception as exc:                                # noqa: BLE001
+            except Exception as exc:
                 pytest.fail(f"{info.id} {info.version} few-shot {i} ({shot.note}): {exc}")
             checked += 1
     assert checked >= 20

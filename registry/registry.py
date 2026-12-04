@@ -7,26 +7,38 @@ Prompts live in `registry/prompts/<id>_v<version>.yaml`. One file is one version
     p = reg.get("risk_factor_classifier", "1.1.0", "qwen3-4b")
     out = p.render({...variables...})                    # -> RenderedPrompt with chat messages
 
-A YAML file has: id, version, description, output_schema, variables, system, task, few_shots,
-output_format and optional per-model `variants`.
+A YAML file has these required fields (all twelve are checked when the file is loaded):
+
+    id, version (semver), owner, description, task_type, input_schema, output_schema, template,
+    model_variants, default_params, changelog, created_at
+
+and `variables` (the names the `template.task` text uses). The `template` field holds four parts:
 
 - `system` and `output_format` are plain text (no templating, so JSON braces are safe).
 - `task` is a Jinja2 template. It is the final user message. Undefined variables are errors.
 - Each few-shot gives `vars` (rendered through the same `task` template, so the examples always have
   the same shape as the real input) and `output` (a mapping, sent as compact JSON).
-- A model variant adds a `system_suffix` and/or `params` for one model key (see models/config.yaml).
-  A model with no variant gets the base prompt.
+
+Other fields:
+
+- `input_schema` and `output_schema` name classes in schemas/. Every few-shot `vars` must pass the first.
+  Every few-shot `output` must pass the second.
+- `default_params` are call settings for every model (for example `max_tokens`).
+- A `model_variants` entry adds a `system_suffix` and/or `params` for one model key (see models/config.yaml).
+  The params are merged over `default_params`. A model with no entry gets the base prompt.
+- `changelog` lists every version up to this one. The last entry must be this version.
 
 Everything is checked when the files are loaded, so a typo fails at start-up and not in the middle
 of an evaluation run.
 """
 
+import datetime as dt
 import json
 import re
 from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import jinja2
 import yaml
@@ -82,22 +94,71 @@ class FewShot(_Strict):
 
 class Variant(_Strict):
     system_suffix: str = ""
-    params: dict[str, Any] = Field(default_factory=dict)   # e.g. max_tokens, merged over the defaults
+    params: dict[str, Any] = Field(default_factory=dict)   # e.g. max_tokens, merged over default_params
+
+
+class Template(_Strict):
+    """The four parts of a prompt, in the order the model reads them."""
+
+    system: str                      # system policy
+    output_format: str               # output-format contract (added to the system message)
+    task: str                        # task instruction: a Jinja2 template, the final user message
+    few_shots: list[FewShot] = Field(min_length=1)
+
+
+class ChangelogEntry(_Strict):
+    version: str
+    date: dt.date
+    change: str = Field(min_length=10)
+
+    @field_validator("version")
+    @classmethod
+    def _version_ok(cls, v: str) -> str:
+        if not _SEMVER.match(v):
+            raise ValueError(f"changelog version {v!r} must look like 1.2.3")
+        return v
+
+
+TaskType = Literal["classification", "extraction", "validation", "summarisation"]
 
 
 class PromptSpec(_Strict):
-    """One YAML file."""
+    """One YAML file. All twelve metadata fields are required."""
 
     id: str
     version: str
-    description: str
+    owner: str = Field(min_length=1)
+    description: str = Field(min_length=10)
+    task_type: TaskType
+    input_schema: str                # name of the class in schemas/ that describes `variables`
     output_schema: str               # name of the class in schemas/ that validates the reply
     variables: list[str]
-    system: str
-    task: str
-    few_shots: list[FewShot] = Field(min_length=1)
-    output_format: str
-    variants: dict[str, Variant] = Field(default_factory=dict)
+    template: Template
+    model_variants: dict[str, Variant]
+    default_params: dict[str, Any]   # call settings for every model. A variant's params win over these
+    changelog: list[ChangelogEntry] = Field(min_length=1)
+    created_at: dt.date
+
+    # Short names for the parts of `template`, so callers write spec.few_shots and not spec.template.few_shots.
+    @property
+    def system(self) -> str:
+        return self.template.system
+
+    @property
+    def output_format(self) -> str:
+        return self.template.output_format
+
+    @property
+    def task(self) -> str:
+        return self.template.task
+
+    @property
+    def few_shots(self) -> list[FewShot]:
+        return self.template.few_shots
+
+    @property
+    def variants(self) -> dict[str, Variant]:
+        return self.model_variants
 
     @field_validator("id")
     @classmethod
@@ -112,6 +173,21 @@ class PromptSpec(_Strict):
         if not _SEMVER.match(v):
             raise ValueError(f"version {v!r} must look like 1.2.3 (quote it in YAML)")
         return v
+
+    @model_validator(mode="after")
+    def _changelog_ends_at_this_version(self) -> "PromptSpec":
+        versions = [e.version for e in self.changelog]
+        keys = [_version_key(v) for v in versions]
+        if keys != sorted(set(keys)):
+            raise ValueError(f"changelog versions must be unique and oldest first, got {versions}")
+        if versions[-1] != self.version:
+            raise ValueError(f"the last changelog entry must be version {self.version}, got {versions[-1]}")
+        if self.created_at != self.changelog[-1].date:
+            raise ValueError(
+                f"created_at {self.created_at} must equal the date of the {self.version} changelog entry "
+                f"({self.changelog[-1].date})"
+            )
+        return self
 
     @model_validator(mode="after")
     def _template_matches_variables(self) -> "PromptSpec":
@@ -190,7 +266,11 @@ class Prompt:
 
     @property
     def params(self) -> dict[str, Any]:
-        return dict(self.variant.params) if self.variant else {}
+        """`default_params`, with the params of this model's variant (if any) merged over them."""
+        merged = dict(self.spec.default_params)
+        if self.variant:
+            merged.update(self.variant.params)
+        return merged
 
     @property
     def system_text(self) -> str:
@@ -234,8 +314,12 @@ class Prompt:
 class PromptInfo:
     id: str
     version: str
+    owner: str
     description: str
+    task_type: str
+    input_schema: str
     output_schema: str
+    created_at: dt.date
     n_few_shots: int
     models: tuple[str, ...]     # models with a variant
 
@@ -274,7 +358,8 @@ class Registry:
     def list(self) -> list[PromptInfo]:
         """Every (id, version), sorted by id and then version."""
         return [
-            PromptInfo(s.id, s.version, s.description, s.output_schema, len(s.few_shots), tuple(sorted(s.variants)))
+            PromptInfo(s.id, s.version, s.owner, s.description, s.task_type, s.input_schema, s.output_schema,
+                       s.created_at, len(s.few_shots), tuple(sorted(s.variants)))
             for pid in self.ids()
             for s in (self._specs[pid][v] for v in self.versions(pid))
         ]
@@ -304,7 +389,20 @@ def load(directory: Path | str = PROMPT_DIR) -> Registry:
 
 
 __all__ = [
-    "PROMPT_DIR", "FewShot", "Prompt", "PromptFileError", "PromptInfo", "PromptSpec", "Registry",
-    "RegistryError", "RenderError", "RenderedPrompt", "UnknownPromptError", "UnknownVersionError",
-    "Variant", "load",
+    "PROMPT_DIR",
+    "ChangelogEntry",
+    "FewShot",
+    "Prompt",
+    "PromptFileError",
+    "PromptInfo",
+    "PromptSpec",
+    "Registry",
+    "RegistryError",
+    "RenderError",
+    "RenderedPrompt",
+    "Template",
+    "UnknownPromptError",
+    "UnknownVersionError",
+    "Variant",
+    "load",
 ]
