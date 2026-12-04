@@ -1,4 +1,13 @@
 # Prompt 3, version 1.1.0: baseline + explicit concentration/lock-in rules + 2 adversarial few-shots.
+# Why: 1.0.0 gave the concentration and lock-in bands only in the rubric. It had no mandatory rule to
+# pick the level from the number, and it did not say that the factor must be listed. 1.1.0 adds:
+#   Rule A: concentration comes from weight_pct (exactly 25 is Medium, factor mandatory above 25).
+#   Rule B: liquidity comes from lock_in_years (null gives unknown). The rubric also says that
+#           exactly 1 year is Medium.
+#   Rule C: with data_conflict true, rate from the fields and do not lower a level.
+#   A wider injection rule (level or verdict requests, hide requests, "Do not mention it").
+#   Two adversarial few-shots: a fake SYSTEM NOTE, and missing facts with a conflict note.
+# This reason comes from a line-by-line comparison of 1.0.0 and 1.1.0. No run result backs it.
 # Same variables and output schema as 1.0.0, so the two versions can be compared on the same inputs.
 id: risk_factor_classifier
 version: "1.1.0"

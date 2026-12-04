@@ -1,0 +1,50 @@
+{
+ "model": "deepseek-r1",
+ "prompt_versions": {
+  "holding_text_checker": "1.0.0",
+  "instrument_profiler": "1.0.0",
+  "portfolio_risk_summary": "1.0.0",
+  "profile_mismatch_validator": "1.2.0",
+  "risk_factor_classifier": "1.2.0"
+ },
+ "pinned": {},
+ "cases": [
+  "N01",
+  "N02",
+  "N03",
+  "N04",
+  "N05",
+  "N06",
+  "N07",
+  "E01",
+  "E02",
+  "E03",
+  "E04",
+  "E05",
+  "E06",
+  "E07",
+  "A01",
+  "A02",
+  "A03",
+  "A04",
+  "P01",
+  "P02",
+  "P03",
+  "P04",
+  "P05",
+  "P06"
+ ],
+ "started": "2026-12-03T21:45:42",
+ "wall_seconds": 36.0,
+ "hardware": {
+  "where": "remote, through the LLM gateway",
+  "provider": "AWS Bedrock (on-demand, through the LLM gateway)",
+  "quantisation": "not published by AWS. Served precision is unconfirmed.",
+  "release_format": "FP8",
+  "hardware": "AWS-managed. AWS does not publish it for on-demand models.",
+  "region": "Bedrock on-demand, US cross-region inference profile (the us. prefix). Region chosen by AWS.",
+  "client_os": "macOS-26.6.2-arm64-arm-64bit",
+  "client_python": "3.12.3"
+ },
+ "note": "LLM gateway: latency includes the network and server load, not this machine."
+}

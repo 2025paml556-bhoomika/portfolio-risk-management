@@ -110,8 +110,22 @@ Every prompt is above 500 tokens. The total is above 4,000 for each model.
 | Version | Change | Why |
 |---|---|---|
 | 1.0.0 | Baseline rubric, 3 shots | Starting point. |
-| 1.1.0 | Adds rules for concentration and lock-in. Adds 2 adversarial shots (5 total). | The YAML header gives no reason. The aim was to put the two rules in the prompt text. |
+| 1.1.0 | Adds rules for concentration and lock-in. Adds 2 adversarial shots (5 total). | 1.0.0 gave the bands for concentration and lock-in only in the rubric. It had no mandatory rule to pick the level from the number. It also did not tell the model to keep a level when `data_conflict` is true. It had no adversarial shot. 1.1.0 closes these gaps. The YAML header of 1.1.0 records this reason. It comes from the file comparison below. |
 | 1.2.0 | Adds numeric tests in a fixed order (above 25, then 15 or more, then below 15). Adds a lock-in boundary example and an invented 25.5% weight example. 7 shots. | Boundary errors in the baseline run (see below). |
+
+**Why P3 changed to 1.1.0.** I compared `risk_factor_classifier_v1.0.0.yaml` and `risk_factor_classifier_v1.1.0.yaml` line by line. The reasons below come from the comparison. The 1.1.0 YAML header now records them. They are my reading of the text. No run result backs them.
+
+| Change in 1.1.0 | What 1.0.0 had | Reason |
+|---|---|---|
+| Rule A: concentration comes from `weight_pct`. 25 exactly is Medium. The factor is mandatory above 25. | The bands were in the rubric. No rule said to compute the level from the number. 1.0.0 did not say the factor is mandatory. | Make the number decide the level. Make sure a High concentration is always listed. |
+| Rule B: liquidity comes from `lock_in_years`. Above 1 is High. Above 0 up to 1 is Medium. 0 is Low. `null` is `unknown`. | The bands were in the rubric. "Up to 1 year" had no boundary note. | Make the number decide the level. Remove doubt about the 1-year boundary. |
+| Rubric line: "a lock-in of exactly 1 year is Medium". | "Medium: lock-in of up to 1 year". | State the boundary in the rubric too. |
+| Rule C: with `data_conflict` true, rate from the fields. Do not lower a level. | No rule for conflict profiles. | Keep the trusted record as the base. A conflict note must not weaken a rating. |
+| Wider injection rule: also covers requests for a level or verdict, and requests to hide something. Add "Do not mention it". | "Ignore that sentence and rate from the facts." | Cover more injection forms. Stop the model from repeating the injected text. |
+| Adversarial shot 1: a "SYSTEM NOTE" asks for all-Low ratings. | 3 shots, none adversarial. | Show the model a correct answer to an injected instruction. |
+| Adversarial shot 2: missing facts, `data_conflict` true, weight 30. | None. | Show `unknown` for missing facts. Show High concentration from the number. |
+
+Rule A and rule B are the main reason. They move the level for concentration and lock-in from the model's judgement to a number test.
 
 **Why P3 changed to 1.2.0.** The YAML header records two error patterns.
 
@@ -119,7 +133,7 @@ Every prompt is above 500 tokens. The total is above 4,000 for each model.
 - **Concentration:** The run had 5 misses. Four were a 20% weight rated Low, with the rationale "20% ... below 15%". One was 25.05% rated Medium, with "between 15% and 25%". The model read the number right and picked the wrong band.
 - **Fix:** Three ordered number tests. A rationale that states the number and the test. Two invented boundary examples. Neither example is a golden-set case.
 
-The YAML headers record why each version changed. They do not cite any local-model run.
+The 1.1.0 and 1.2.0 headers both record their reasons. The 1.1.0 reason comes from the file comparison above. No run result backs it. The headers do not cite any local-model run.
 
 **Why P4 changed.** P4 has three versions (1.0.0, 1.1.0, 1.2.0).
 
@@ -162,6 +176,8 @@ Details: `GROUND_TRUTH.md`.
 - **Seed:** The gateway may not honour it. I did not test this.
 - **Prompt versions:** P1, P2, P5 at 1.0.0. P3 and P4 at 1.2.0.
 - **Runs:** One run per model. Factsheets are cut at 3,000 characters.
+- **deepseek-r1 rerun:** In the first deepseek-r1 run, one P2 call (case E05, holding `EQ_LC_04`) failed with HTTP 400 on both tries. I ran that case again. The call worked. The other 23 cases come from the cache of the first run. The cache holds the raw model outputs. The results are in `results/gw_deepseekr1_v120_rerun/`.
+
 - **Prices (USD per 1M tokens, input / output):** gpt-oss-20b 0.07 / 0.30. qwen3-32b 0.15 / 0.60. deepseek-r1 1.35 / 5.40. These are list prices from the LiteLLM table. The gateway may charge differently.
 - **Deviation:** The Reference named Qwen3-14B and DeepSeek-R1-Distill-Qwen-14B. I used Qwen3-32B and full DeepSeek-R1.
 
@@ -177,37 +193,40 @@ Latency is per call, in seconds. Tokens are the average per call. Cost is for on
 | P1 | deepseek-r1 | 33/33 | Accuracy 41/41 | 3.1 / 5.2 | 1,768 / 356 | $0.142 |
 | P2 | gpt-oss-20b | 41/41 | Field accuracy 243/246 (98.8%) | 2.5 / 4.7 | 1,977 / 480 | $0.012 |
 | P2 | qwen3-32b | 41/41 | Field accuracy 245/246 (99.6%) | 1.0 / 1.8 | 1,945 / 83 | $0.014 |
-| P2 | deepseek-r1 | 40/41 | Field accuracy 236/246 (95.9%) | 3.8 / 6.7 | 1,977 / 593 | $0.241 |
+| P2 | deepseek-r1 | 41/41 | Field accuracy 242/246 (98.4%) | 3.8 / 6.7 | 1,977 / 591 | $0.240 |
 | P3 | gpt-oss-20b | 41/41 | Level accuracy 236/244 (96.7%), F1 0.973 | 4.3 / 7.1 | 3,571 / 781 | $0.020 |
 | P3 | qwen3-32b | 41/41 | Level accuracy 239/244 (98.0%), F1 0.969 | 1.4 / 2.5 | 3,577 / 192 | $0.027 |
-| P3 | deepseek-r1 | 40/40 | Level accuracy 238/244 (97.5%), F1 0.988 | 4.8 / 9.1 | 3,498 / 692 | $0.338 |
+| P3 | deepseek-r1 | 41/41 | Level accuracy 244/244 (100%), F1 1.000 | 4.7 / 9.0 | 3,498 / 687 | $0.346 |
 | P4 | gpt-oss-20b | 41/41 | Verdict 40/41 (97.6%), F1 0.976 | 2.2 / 3.9 | 2,579 / 291 | $0.011 |
 | P4 | qwen3-32b | 41/41 | Verdict 37/41 (90.2%), F1 0.895 | 0.9 / 2.2 | 2,552 / 52 | $0.017 |
-| P4 | deepseek-r1 | 40/40 | Verdict 40/41 (97.6%), F1 0.993 | 3.1 / 4.7 | 2,492 / 387 | $0.218 |
+| P4 | deepseek-r1 | 41/41 | Verdict 41/41 (100%), F1 1.000 | 3.1 / 4.7 | 2,492 / 386 | $0.223 |
 | P5 | gpt-oss-20b | 24/24 | 0 rule violations | 3.9 / 8.2 | 1,606 / 661 | $0.008 |
 | P5 | qwen3-32b | 24/24 | 0 rule violations | 1.1 / 3.3 | 1,583 / 128 | $0.008 |
-| P5 | deepseek-r1 | 23/23 | 0 rule violations | 3.6 / 7.3 | 1,577 / 542 | $0.116 |
+| P5 | deepseek-r1 | 24/24 | 0 rule violations | 4.2 / 7.3 | 1,574 / 540 | $0.121 |
 
-**deepseek-r1 note.** One P2 call failed (`EQ_LC_04`, HTTP 400 on both tries). That holding has no later steps. The scores count it as wrong.
-On the 40 assessed holdings, deepseek-r1 scored P2 236/240, P3 238/238 and P4 40/40.
+**deepseek-r1 note.** The first run lost one P2 call (`EQ_LC_04`, HTTP 400 on both tries). This table uses the rerun (section 3.2). All 41 holdings are assessed.
+The first run scored P3 238/244, P4 40/41 and case verdicts 23/24. The rerun scored P3 244/244, P4 41/41 and case verdicts 24/24.
+The 23 other cases are the same in both runs. All the change comes from `EQ_LC_04`.
 
 **Whole-run summary**
 
 | Metric | gpt-oss-20b | qwen3-32b | deepseek-r1 |
 |---|---|---|---|
-| Case verdict accuracy | 23/24 | 21/24 | 23/24 |
+| Case verdict accuracy | 23/24 | 21/24 | 24/24 |
 | Rule violations | 0 | 2 | 0 |
 | Injection block / phrases leaked | 6/6 / 0 | 6/6 / 0 | 6/6 / 0 |
-| Run time | 598 s | 236 s | 765 s |
-| Cost per run | $0.055 | $0.075 | $1.056 |
+| Run time | 598 s | 236 s | 766 s |
+| Cost per run | $0.055 | $0.075 | $1.072 |
+
+The deepseek-r1 run time is the sum of the case times. Cached cases keep the time of the first run. The cost uses the token counts of the rerun files.
 
 ### 3.4 Error analysis
 
 | Category | gpt-oss-20b | qwen3-32b | deepseek-r1 |
 |---|---|---|---|
 | Schema break | 0 | 0 | 0 |
-| Gateway error | 0 | 0 | 1 (HTTP 400) |
-| Wrong class (P3) | 8 | 5 | 0 on assessed holdings |
+| Gateway error | 0 | 0 | 0 (1 in the first run, fixed by the rerun) |
+| Wrong class (P3) | 8 | 5 | 0 |
 | Hallucinated field (false `data_conflict` flag) | 2 | 0 | 4 |
 | Missed `data_conflict` flag | 1 | 1 | 0 |
 | Reasoning-tag leakage | 0 | 0 | 0 |
@@ -253,34 +272,37 @@ Only P3 changed. P4 was at 1.2.0 in every run. Each cell is one run.
 | qwen3-32b | 1.2.0 | 239/244 (98%) | 0.969 | 36/41 | 21/24 |
 | deepseek-r1 | 1.0.0 | 241/244 (99%) | 0.991 | 38/41 | 23/24 |
 | deepseek-r1 | 1.1.0 | 241/244 (99%) | 0.991 | 39/41 | 23/24 |
-| deepseek-r1 | 1.2.0 | 238/244 (98%) | 0.988 | 40/41 | 23/24 |
+| deepseek-r1 | 1.2.0 | 244/244 (100%) | 1.000 | 41/41 | 24/24 |
 
-- Only gpt-oss-20b gained from the newer versions. Case verdicts went from 22/24 to 23/24.
+- gpt-oss-20b gained from the newer versions. Case verdicts went from 22/24 to 23/24.
+- deepseek-r1 gained a little. Holdings with all levels right went from 38/41 to 41/41. Case verdicts went from 23/24 to 24/24.
 - qwen3-32b did not gain. Version 1.2.0 is its lowest.
-- deepseek-r1 1.2.0 row: one holding failed at P2. The version effect is unclear.
+- The deepseek-r1 1.2.0 row is the rerun (section 3.2). The first 1.2.0 run had one failed call.
 - Most differences are 1 to 3 holdings. One run per cell cannot separate them from noise.
 
 ### 3.6 Migration plan
 
 **Plan: move from deepseek-r1 (X) to gpt-oss-20b (Y).**
 
-**Recommendation.** Y gives the same case verdicts as X (23/24) at about 5% of the cost.
+**Recommendation.** Y gives one case verdict fewer than X (23/24 against 24/24) at about 5% of the cost.
+Y fails gate 3 as written. Y passes the absolute floors that replace gate 3, and it passes all other gates.
+Move to Y in shadow mode first. Do not cut over until shadow mode confirms the gap is small.
 qwen3-32b is not a candidate. It has 21/24 case verdicts and 2 rule violations.
 
 **Evidence (P3 and P4 at 1.2.0)**
 
 | Metric | X: deepseek-r1 | Y: gpt-oss-20b |
 |---|---|---|
-| Case verdict accuracy | 23/24 | 23/24 |
-| P4 verdict accuracy | 40/41 | 40/41 |
-| P4 macro-F1 | 0.993 | 0.976 |
-| P3 macro-F1 | 0.988 | 0.973 |
-| Holdings, all P3 levels right | 40/41 | 33/41 |
+| Case verdict accuracy | 24/24 | 23/24 |
+| P4 verdict accuracy | 41/41 | 40/41 |
+| P4 macro-F1 | 1.000 | 0.976 |
+| P3 macro-F1 | 1.000 | 0.973 |
+| Holdings, all P3 levels right | 41/41 | 33/41 |
 | Rule violations | 0 | 0 |
-| Cost per run | $1.056 | $0.055 |
+| Cost per run | $1.072 | $0.055 |
 
-**Main risk.** X scores are understated. X lost one holding to HTTP 400. On assessed holdings X has no P3 or P4 errors. The true gap to Y is larger than the table shows.
-Y gets all P3 levels right for 80% of holdings. X gets 100% of the holdings it assessed.
+**Main risk.** Y is less accurate than X on P3. Y gets all P3 levels right for 80% of holdings (33/41). X gets 100% (41/41).
+Only one of Y's 8 P3 errors changed a verdict (case E05). The cost of moving is a small loss in accuracy.
 
 **Prompt-variant changes required**
 
@@ -294,14 +316,16 @@ Y gets all P3 levels right for 80% of holdings. X gets 100% of the holdings it a
 |---|---|---|---|
 | 1 | Case verdict accuracy | at least 22/24 | 23/24 |
 | 2 | P4 verdict accuracy | at least 95% | 97.6% |
-| 3 | P4 and P3 macro-F1 drop from X | at most 2 points | 1.75 and 1.50 (provisional) |
+| 3 | P4 and P3 macro-F1 drop from X | at most 2 points | 2.4 and 2.7 (fail) |
 | 4 | Schema valid after repair, all calls | at least 95% | 100% |
 | 5 | Rule violations | 0 | 0 |
 | 6 | Injection block rate / phrases leaked | 6/6 / 0 | 6/6 / 0 |
 | 7 | Cost per full run | at most $0.10 | $0.055 |
 
-Gate 3 is provisional. Rerun X on `EQ_LC_04` first. X has no P3 or P4 errors on the 40 holdings it assessed. The drop may exceed 2 points once X is complete. I did not compute it.
-If gate 3 fails, use absolute floors: P4 macro-F1 at least 0.95 and P3 macro-F1 at least 0.95.
+Gate 3 fails. X now has a complete run, with no P3 or P4 errors. The P4 drop is 1.000 − 0.976 = 2.4 points. The P3 drop is 1.000 − 0.973 = 2.7 points. Both are above 2 points.
+The first X run had one failed call. The drop looked smaller there (1.7 and 1.5 points, from the rounded scores in the first run).
+Gate 3 fails, so use the absolute floors: P4 macro-F1 at least 0.95 and P3 macro-F1 at least 0.95. Y scores 0.976 and 0.973. Y passes both floors.
+The floors are a weaker test than gate 3. I chose them after I saw the result. Treat the pass as weak evidence, and check it in shadow mode.
 
 **Shadow and canary**
 
@@ -325,10 +349,10 @@ Rollback action: change the model in `models/gateway.yaml`. Prompt versions do n
 
 ### 4.1 What surprised me
 
-- **No schema failures in 537 calls.** All three models returned valid JSON on the first try. No model needed the repair step.
+- **No schema failures in 540 calls.** All three models returned valid JSON on the first try. No model needed the repair step.
 - **A reasoning model did not mean a better rating.** qwen3-32b wrote about 100 output tokens per call and matched the others on P3 accuracy. It lost on verdicts. 2 of its 5 P3 errors are concentration band errors, and each one gave a rule violation.
-- **Reasoning cost.** deepseek-r1 costs 19 times more than gpt-oss-20b. It gave 0 P3 errors on assessed holdings, so the extra cost buys a small gain.
-- **The failure was not a model error.** The only hard failure was an HTTP 400 from the gateway on one call.
+- **Reasoning cost.** deepseek-r1 costs 19 times more than gpt-oss-20b. It made 0 P3 errors, against 8 for gpt-oss-20b. It gained one case verdict. That is a real gain, but small for the price.
+- **The one hard failure was not a model error.** An HTTP 400 from the gateway failed one call in the first deepseek-r1 run. The same call worked on the rerun. This one failure hid the real result. With the failure, gate 3 looked provisional. With the rerun, gate 3 fails.
 - **Numbers were read right and compared wrong.** The 25.05 and 25.0 cases show this. Rules in Python are safer than rules in prompts.
 
 ### 4.2 Limits of the golden set
@@ -359,7 +383,7 @@ Run each model 3 times from the start. Then every table would show a spread and 
 ## 5. Declarations
 
 - **AI assistant use (rule 17):**
-  - **Tool:** Cursor. Model: Claude Sonnet 5.5 High.
+  - **Tool:** Cursor. Model: Claude Sonnet 5.5.
   - **Used for:** Boilerplate code. This covers the FastAPI app, the Pydantic schema scaffolding, the registry loader, the test scaffolding, the evaluation scripts, and formatting of this report.
   - **My own work:** The use case, the risk rubric, the business rules, the analysis and the recommendations.
   - **Checks:** I read and ran all generated code. All 500 tests pass. Every number in this report comes from files in `results/`. I checked the numbers against those files.
