@@ -1,41 +1,41 @@
 {
  "judge": "gpt-oss-20b",
- "items_scored": 12,
- "cases": 6,
+ "items_scored": 19,
+ "cases": 10,
  "missing_judge_scores": [],
  "by_dimension": {
   "accuracy": {
-   "n": 12,
-   "exact": 1.0,
+   "n": 19,
+   "exact": 0.842,
    "within_1": 1.0,
-   "mean_abs_diff": 0,
-   "bias_judge_minus_human": 0,
-   "spearman": null
+   "mean_abs_diff": 0.16,
+   "bias_judge_minus_human": -0.05,
+   "spearman": 0.973
   },
   "coherence": {
-   "n": 12,
-   "exact": 1.0,
-   "within_1": 1.0,
-   "mean_abs_diff": 0,
-   "bias_judge_minus_human": 0,
+   "n": 19,
+   "exact": 0.632,
+   "within_1": 0.737,
+   "mean_abs_diff": 0.63,
+   "bias_judge_minus_human": 0.63,
    "spearman": null
   },
   "alignment": {
-   "n": 12,
-   "exact": 0.583,
-   "within_1": 0.833,
-   "mean_abs_diff": 0.58,
-   "bias_judge_minus_human": -0.08,
-   "spearman": 0.237
+   "n": 19,
+   "exact": 0.421,
+   "within_1": 0.684,
+   "mean_abs_diff": 1.05,
+   "bias_judge_minus_human": 0.63,
+   "spearman": 0.285
   }
  },
  "all": {
-  "n": 36,
-  "exact": 0.861,
-  "within_1": 0.944,
-  "mean_abs_diff": 0.19,
-  "bias_judge_minus_human": -0.03,
-  "spearman": 0.436
+  "n": 57,
+  "exact": 0.632,
+  "within_1": 0.807,
+  "mean_abs_diff": 0.61,
+  "bias_judge_minus_human": 0.4,
+  "spearman": 0.511
  },
  "disagreements": [
   {
@@ -48,6 +48,60 @@
    "item_id": "H10",
    "dimension": "alignment",
    "human": 3,
+   "judge": 5
+  },
+  {
+   "item_id": "E01",
+   "dimension": "coherence",
+   "human": 3,
+   "judge": 5
+  },
+  {
+   "item_id": "E01",
+   "dimension": "alignment",
+   "human": 2,
+   "judge": 5
+  },
+  {
+   "item_id": "E02",
+   "dimension": "coherence",
+   "human": 3,
+   "judge": 5
+  },
+  {
+   "item_id": "E02",
+   "dimension": "alignment",
+   "human": 2,
+   "judge": 5
+  },
+  {
+   "item_id": "E03",
+   "dimension": "coherence",
+   "human": 3,
+   "judge": 5
+  },
+  {
+   "item_id": "E05",
+   "dimension": "alignment",
+   "human": 2,
+   "judge": 4
+  },
+  {
+   "item_id": "E06",
+   "dimension": "coherence",
+   "human": 3,
+   "judge": 5
+  },
+  {
+   "item_id": "E07",
+   "dimension": "coherence",
+   "human": 3,
+   "judge": 5
+  },
+  {
+   "item_id": "E07",
+   "dimension": "alignment",
+   "human": 2,
    "judge": 5
   }
  ]

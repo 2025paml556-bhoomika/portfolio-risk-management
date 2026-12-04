@@ -9,15 +9,24 @@ Requires [uv](https://docs.astral.sh/uv/). It installs Python 3.12 automatically
 
 ```bash
 uv sync                 # creates .venv and installs locked dependencies
-cp .env.example .env    # defaults work for local Ollama (not committed)
+cp .env.example .env    # not committed
 ```
+
+Two ways to serve models:
+
+| Mode | Models | Config | Needs |
+|---|---|---|---|
+| LLM gateway (AWS Bedrock). All reported results use this. | gpt-oss-20b, qwen3-32b, deepseek-r1 | `models/gateway.yaml` | `LLM_GW_KEY` in `.env` |
+| Local Ollama. Used for the web page and the early baseline. | qwen3-4b | `models/config.yaml` | `ollama serve` and `ollama pull qwen3:4b` |
+
+The tests need neither. They use a stub model.
 
 ## Run
 
 ```bash
 uv run uvicorn app.main:app                  # web page at http://127.0.0.1:8000 (needs `ollama serve` and qwen3:4b)
 uv run python pipeline.py --portfolio P1_EQUITY --appetite Moderate   # same pipeline from the command line
-uv run python eval/evaluate.py --model qwen3-4b --prompt-version 1.0.0   # score the golden set (see below)
+uv run python eval/evaluate.py --model gpt-oss-20b --name demo   # score the golden set through the gateway (see below)
 uv run pytest           # tests (a stub model is used, no Ollama needed)
 uv run ruff check .     # lint
 ```
@@ -28,7 +37,7 @@ The page has no login and no database. `GET /api/holdings` lists the sample port
 ## Evaluation
 
 ```bash
-uv run python eval/evaluate.py                                    # all 24 golden cases, latest prompts, qwen3-4b
+uv run python eval/evaluate.py                                    # all 24 golden cases, latest prompts, default model qwen3-4b (local Ollama)
 uv run python eval/evaluate.py --prompt-version 1.0.0             # pin every prompt that has 1.0.0
 uv run python eval/evaluate.py --prompt-version risk_factor_classifier=1.0.0   # pin one prompt (repeatable)
 uv run python eval/evaluate.py --cases N01 P02 --name quick       # a subset, into results/quick/
@@ -45,6 +54,20 @@ uv run python eval/evaluate.py --model deepseek-r1 --name gw_deepseekr1_v120
 ```
 
 The gateway models are listed in `models/gateway.yaml`. Use `--no-cache` to call the models again.
+
+The deepseek-r1 result in the report merges one rerun (case E05). The rerun is in `results/gw_deepseekr1_v120_rerun/`.
+
+### LLM-as-judge (P5 summaries only)
+
+The judge is gpt-oss-20b. It needs `LLM_GW_KEY`. Run these commands in order:
+
+```bash
+uv run python -m eval.judge run results/gw_gptoss20b_v120 results/gw_qwen3_32b_v120 results/gw_deepseekr1_v120   # score every P5 summary
+uv run python -m eval.judge sheet --runs gw_gptoss20b_v120 gw_deepseekr1_v120 gw_qwen3_32b_v120                   # write a blind sheet to score by hand
+uv run python -m eval.judge calibrate results/judge/hand_sheet_all.csv                                           # compare the judge with 19 hand scores
+```
+
+The rubric is in `results/judge/hand_scoring_rubric.md`. The calibration output is in `results/judge/`.
 
 The path `eval/results` is a symlink to `results/`. Use either path.
 

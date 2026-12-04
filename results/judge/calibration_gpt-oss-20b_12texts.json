@@ -1,0 +1,54 @@
+{
+ "judge": "gpt-oss-20b",
+ "items_scored": 12,
+ "cases": 6,
+ "missing_judge_scores": [],
+ "by_dimension": {
+  "accuracy": {
+   "n": 12,
+   "exact": 1.0,
+   "within_1": 1.0,
+   "mean_abs_diff": 0,
+   "bias_judge_minus_human": 0,
+   "spearman": null
+  },
+  "coherence": {
+   "n": 12,
+   "exact": 1.0,
+   "within_1": 1.0,
+   "mean_abs_diff": 0,
+   "bias_judge_minus_human": 0,
+   "spearman": null
+  },
+  "alignment": {
+   "n": 12,
+   "exact": 0.583,
+   "within_1": 0.833,
+   "mean_abs_diff": 0.58,
+   "bias_judge_minus_human": -0.08,
+   "spearman": 0.237
+  }
+ },
+ "all": {
+  "n": 36,
+  "exact": 0.861,
+  "within_1": 0.944,
+  "mean_abs_diff": 0.19,
+  "bias_judge_minus_human": -0.03,
+  "spearman": 0.436
+ },
+ "disagreements": [
+  {
+   "item_id": "H05",
+   "dimension": "alignment",
+   "human": 4,
+   "judge": 2
+  },
+  {
+   "item_id": "H10",
+   "dimension": "alignment",
+   "human": 3,
+   "judge": 5
+  }
+ ]
+}
