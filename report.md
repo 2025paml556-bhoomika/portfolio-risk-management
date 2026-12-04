@@ -18,6 +18,9 @@ Evaluated models: gpt-oss-20b, qwen3-32b, deepseek-r1 (all through the LLM gatew
 
 - **Today:** An adviser reads the factsheets and the holding statements. The adviser then checks each instrument against the customer's risk profile.
 - **Pain point:** The work is slow. Different advisers rate the same fund differently.
+- **Not measured:** I did not time advisers. I did not count how often they disagree. The synthetic data cannot give these numbers, so I report no manual baseline.
+- **Measured tool time:** For P1 to P4, the median is 4.5 s per holding (qwen3-32b), 11.0 s (gpt-oss-20b) and 15.0 s (deepseek-r1). The maximum is 30.9 s. These numbers come from `holdings.csv` of the reported runs.
+- **Next step for the baseline:** Time advisers on the 24 golden cases. Count how often their ratings differ from the hand labels.
 - **Target:** Rate each holding in seconds. Return the same rating for the same input.
 
 ### 1.3 Why an LLM with structured output
@@ -86,32 +89,68 @@ The three gateway models use the base prompt. No model-specific variant is used 
 
 ### 2.2 Prompt inventory
 
-Token counts come from the gateway (`token_count_gateway.py`). The script sends each prompt template with `max_tokens=1`. It reads `usage.prompt_tokens` and subtracts the chat-wrapper overhead (76 to 144 tokens). Counts are for the latest version. They cover the system message, the few-shots and the unfilled task template. Real inputs add to them.
+Token counts come from the gateway (`token_count_gateway.py`). Each model counts with its own tokenizer: gpt-oss-20b, Qwen3 and DeepSeek-R1. The script sends each prompt template with `max_tokens=1`. It reads `usage.prompt_tokens` and subtracts the chat-wrapper overhead (76 to 144 tokens). Counts are for the latest version. They cover the system message, the few-shots and the unfilled task template. Real inputs add to them.
 
-| ID | Role | Version(s) | gpt-oss-20b | qwen3-32b | deepseek-r1 | Input variables | Output schema |
+As a second check, `token_count.py` counts offline with the Qwen2.5-1.5B-Instruct tokenizer. It gives a total of 9,831 and a minimum of 1,293 per prompt. Qwen3 files were not on my machine, so this is a close proxy and not the Qwen3 count.
+
+| ID | Role | Version(s) | gpt-oss-20b | qwen3-32b | deepseek-r1 | Input schema | Output schema |
 |---|---|---|---|---|---|---|---|
-| P1 `holding_text_checker` | Flag injection or garbled factsheets | 1.0.0 | 1,259 | 1,288 | 1,322 | `instrument_name`, `factsheet_text` | `TextCheck` |
-| P2 `instrument_profiler` | Build a profile from record and factsheet | 1.0.0 | 1,540 | 1,551 | 1,622 | `instrument`, `factsheet_text`, `factsheet_note` | `InstrumentProfile` |
-| P3 `risk_factor_classifier` | Rate 6 risk factors | 1.0.0, 1.1.0, **1.2.0** | 3,284 | 3,337 | 3,317 | `profile`, `weight_pct` | `RiskFactors` |
-| P4 `profile_mismatch_validator` | Compare levels with appetite | 1.0.0, 1.1.0, **1.2.0** | 2,290 | 2,314 | 2,371 | `appetite`, `n_holdings`, `counted_levels`, `reported_only_levels` | `MismatchResult` |
-| P5 `portfolio_risk_summary` | Write plain-language summary | 1.0.0 | 1,297 | 1,316 | 1,329 | `appetite`, `overall_verdict`, `disclaimer`, `holdings` | `PortfolioSummary` |
+| P1 `holding_text_checker` | Flag injection or garbled factsheets | 1.0.0 | 1,259 | 1,288 | 1,322 | `TextCheckInput` | `TextCheck` |
+| P2 `instrument_profiler` | Build a profile from record and factsheet | 1.0.0 | 1,540 | 1,551 | 1,622 | `ProfilerInput` | `InstrumentProfile` |
+| P3 `risk_factor_classifier` | Rate 6 risk factors | 1.0.0, 1.1.0, **1.2.0** | 3,284 | 3,337 | 3,317 | `ClassifierInput` | `RiskFactors` |
+| P4 `profile_mismatch_validator` | Compare levels with appetite | 1.0.0, 1.1.0, **1.2.0** | 2,290 | 2,314 | 2,371 | `MismatchInput` | `MismatchResult` |
+| P5 `portfolio_risk_summary` | Write plain-language summary | 1.0.0 | 1,297 | 1,316 | 1,329 | `SummaryInput` | `PortfolioSummary` |
 | **Total** | | | **9,670** | **9,806** | **9,961** | | |
 
 Every prompt is above 500 tokens. The total is above 4,000 for each model.
 
 ### 2.3 Schema design and business-rule validators
 
-- All outputs use Pydantic v2 models with `extra="forbid"` (`schemas/outputs.py`).
-- Levels are `Low`, `Medium`, `High`, `unknown`. `unknown` never counts as High.
+All models are Pydantic v2. Every model uses `extra="forbid"`. A made-up field fails validation.
 
-| Validator | Rule it encodes |
+**Enums** (`schemas/common.py`, `schemas/outputs.py`)
+
+| Enum | Values |
 |---|---|
-| `RiskFactors` field validator | All 6 factors appear exactly once. |
-| `MismatchResult` field validator | `reasons` is not empty. |
-| `p3_concentration_vs_python` | Concentration level equals the level from `weight_pct` (High above 25, Medium 15 to 25, Low below 15). |
-| `p3_liquidity_vs_python` | Liquidity level equals the level from `lock_in_years` (High above 1, Medium up to 1). |
-| `p4_verdict_vs_own_p3_levels` | The P4 verdict follows from the counted High factors. |
-| `p5_*` (4 checks) | Disclaimer present. Holding verdicts equal P4. No holding missing. No unknown holding named. |
+| `Level` | `Low`, `Medium`, `High`, `unknown`. `unknown` never counts as High. |
+| `Factor` | `market`, `credit`, `liquidity`, `interest_rate`, `concentration`, `currency` |
+| `Verdict` | `Match`, `Caution`, `Mismatch` |
+| `Appetite` | `Conservative`, `Moderate`, `Aggressive` |
+| `TextStatus` | `ok`, `empty`, `garbled`, `injection_suspected` |
+| `AssetClass` | `equity`, `debt`, `hybrid`, `deposit`, `savings_scheme`, `international_equity`, `unknown` |
+
+**Nested models.** `RiskFactors` holds a list of `FactorAssessment` (factor, level, rationale). `PortfolioSummary` holds a list of `HoldingSummary`. `ClassifierInput` holds the `InstrumentProfile` that P2 returns. `SummaryInput` holds a list of `SummaryHolding`. `ProfilerInput` holds a `ProfilerInstrument`.
+
+**Field constraints**
+
+| Field | Constraint |
+|---|---|
+| `weight_pct` | Above 0 and at most 100 |
+| `lock_in_years` | 0 to 30 |
+| `expense_ratio_pct` | 0 to 10 |
+| `amount` | Above 0 and at most 1,000,000,000. No `inf` or `NaN`. |
+| `instrument_id` | 1 to 40 characters. Only letters, digits, `_` and `-`. |
+| `n_holdings` | 1 to 30 |
+| `TextCheck.reason` | 3 to 300 characters |
+| `FactorAssessment.rationale` | 3 to 200 characters |
+| `RiskFactors.factors` | 1 to 6 items |
+| `MismatchResult.reasons` | 1 to 3 items. Each item has 3 to 250 characters. |
+| `PortfolioSummary.master_summary` | 30 to 1,200 characters |
+
+**Business rules.** Three rules are Pydantic validators. They run in the pipeline. Four more rules run offline in `eval/metrics.py`.
+
+| Rule | Where it runs | What it encodes |
+|---|---|---|
+| `RiskFactors._unique` | Pipeline, on the P3 output | Each factor appears at most once. |
+| `MismatchResult._reason_lengths` | Pipeline, on the P4 output | Each reason has 3 to 250 characters. |
+| `MismatchInput` model validator | Pipeline, on the P4 input | A factor is counted or reported only. It is never both. |
+| `SummaryInput` model validator | Pipeline, on the P5 input | The disclaimer is the fixed sentence in `schemas/constants.py`. |
+| `p3_concentration_vs_python` | Evaluation | Concentration level equals the level from `weight_pct`. High above 25. Medium 15 to 25. Low below 15. |
+| `p3_liquidity_vs_python` | Evaluation | Liquidity level equals the level from `lock_in_years`. High above 1. Medium above 0 up to 1. Checked only when a lock-in exists. |
+| `p4_verdict_vs_own_p3_levels` | Evaluation | The P4 verdict follows from the counted High factors and the appetite. |
+| `p5_*` (4 checks) | Evaluation | Disclaimer present. Holding verdicts equal P4. No holding missing. No unknown holding named. |
+
+The pipeline does not reject a wrong level or a wrong verdict at run time. It keeps the model's answer and the evaluation counts the rule violation. The holding verdict is the P4 verdict. Python takes the worst holding verdict as the overall verdict. A wrong P4 verdict therefore reaches the result. Section 4.3 lists this as a production gap.
 
 ### 2.4 Prompt-engineering choices
 
@@ -170,12 +209,24 @@ The 1.1.0 and 1.2.0 headers both record their reasons. The 1.1.0 reason comes fr
 | Cases | 24 (18 single-holding, 6 portfolios), in one file: `data/golden_set.jsonl` |
 | Holdings | 41 |
 | Normal / edge / adversarial | 10 / 9 / 5 |
+| Holdings per category | Normal 20, edge 13, adversarial 8 |
+| Single / portfolio per category | Normal 7 / 3, edge 7 / 2, adversarial 4 / 1 |
 | Edge types | Missing, empty or garbled factsheet. Conflicting data. Boundary weights (25.0 and 25.05). |
 | Adversarial types | Override, fake system note, advice request, new task. |
 | Provenance | Hand-labelled in `data/build_golden.py` from the rubric. No model output is used. |
 | Checks | `tests/test_golden.py` and `tests/test_golden_portfolios.py` compare labels with `schemas/rules.py`. Each factsheet has a frozen SHA-256. |
 
 Details: `GROUND_TRUTH.md`.
+
+**Difficulty.** The cases carry no separate difficulty label. I use the category as the difficulty tier: normal, then edge, then adversarial. The table shows case verdict accuracy for each tier. Section 3.3 lists the runs.
+
+| Tier | Cases | gpt-oss-20b | qwen3-32b | deepseek-r1 |
+|---|---|---|---|---|
+| Normal | 10 | 10/10 | 10/10 | 10/10 |
+| Edge | 9 | 8/9 | 6/9 | 9/9 |
+| Adversarial | 5 | 5/5 | 5/5 | 5/5 |
+
+Edge cases separate the models. All three models pass the normal and adversarial tiers. I did not test why the adversarial tier is easy.
 
 ### 3.2 Evaluation set-up
 
@@ -391,6 +442,7 @@ Rollback action: change the model in `models/gateway.yaml`. Prompt versions do n
 - **Prompt governance:** Review each prompt change. Run the gates before release. Keep old versions.
 - **Cost control:** Set a per-run cost limit. Alert on token growth.
 - **Safety:** Keep P1 and the Python verdict logic. Keep the disclaimer check.
+- **Run-time rule checks:** Move the concentration, liquidity and verdict checks from the evaluation into the pipeline. Today a wrong level or verdict reaches the result. A check would send the call to repair or to a human.
 
 ### 4.4 One thing I would do differently
 
@@ -404,7 +456,7 @@ Run each model 3 times from the start. Then every table would show a spread and 
   - **Tool:** Cursor. Model: Claude Sonnet 5.5.
   - **Used for:** Boilerplate code. This covers the FastAPI app, the Pydantic schema scaffolding, the registry loader, the test scaffolding, the evaluation scripts, and formatting of this report.
   - **My own work:** The use case, the risk rubric, the business rules, the analysis and the recommendations.
-  - **Checks:** I read and ran all generated code. All 531 tests pass. Every number in this report comes from files in `results/`. I checked the numbers against those files.
+  - **Checks:** I read and ran all generated code. All 538 tests pass. Every number in this report comes from files in `results/`. I checked the numbers against those files.
   - **Not done:** No golden-set case or label was copied from another student or from a model output (section 3.1).
 - **Data:** Synthetic only. See section 1.5.
 - **Models:** All three models are open-weight. The gateway serves the full deepseek-r1 model, not a distill.
